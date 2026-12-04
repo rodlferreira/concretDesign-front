@@ -352,7 +352,7 @@ test("all published languages load complete pages without horizontal overflow", 
   }
 }, 60000);
 
-test("text reveals on scroll, buttons glow gold and reduced motion stays accessible", async () => {
+test("text reveals on scroll, buttons reveal the copper gradient and reduced motion stays accessible", async () => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.reload();
   const title = page.locator("#sobre h2");
@@ -366,16 +366,16 @@ test("text reveals on scroll, buttons glow gold and reduced motion stays accessi
   );
   const button = page.locator(".header-quote");
   const initial = await button.evaluate(
-    (el) => getComputedStyle(el).backgroundImage,
+    (el) => getComputedStyle(el, "::before").opacity,
   );
   await button.hover();
   await page.waitForFunction(
     () =>
-      getComputedStyle(document.querySelector(".header-quote")).boxShadow !==
-      "none",
+      getComputedStyle(document.querySelector(".header-quote"), "::before")
+        .opacity === "0",
   );
   expect(
-    await button.evaluate((el) => getComputedStyle(el).backgroundImage),
+    await button.evaluate((el) => getComputedStyle(el, "::before").opacity),
   ).not.toBe(initial);
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await button.evaluate((el) => getComputedStyle(el).transform)).toBe(
@@ -392,7 +392,7 @@ test.each([
   ["dark", true],
   ["light", true],
 ])(
-  "gold hover stays visible in %s theme with high contrast %s",
+  "logo gradient hover stays visible in %s theme with high contrast %s",
   async (theme, contrast) => {
     if (theme === "light") await page.getByRole("switch").click();
     if (contrast)
@@ -401,7 +401,11 @@ test.each([
         .click();
     const appearance = (el) => {
       const style = getComputedStyle(el);
-      return { image: style.backgroundImage, color: style.backgroundColor };
+      return {
+        image: style.backgroundImage,
+        color: style.backgroundColor,
+        overlay: getComputedStyle(el, "::before").opacity,
+      };
     };
     for (const selector of [
       ".header-quote",
@@ -415,14 +419,31 @@ test.each([
       const button = page.locator(selector);
       const before = await button.evaluate(appearance);
       if (selector !== ".hero-buttons .outline") {
-        expect(before.image).toBe(
-          "linear-gradient(115deg, rgb(193, 134, 89), rgb(171, 115, 73))",
-        );
+        expect(before.image).toBe("none");
+        expect(before.color).toBe("rgb(167, 103, 59)");
         expect(await button.evaluate((el) => getComputedStyle(el).color)).toBe(
-          "rgb(255, 255, 255)",
+          "rgb(33, 25, 12)",
         );
+        expect(Number(before.overlay)).toBe(1);
       }
+      if (selector === ".header-quote")
+        await button.screenshot({
+          path: `test-results/button-design-normal-${theme}-${contrast}.png`,
+        });
       await button.hover();
+      await page.waitForFunction(
+        (selector) =>
+          getComputedStyle(document.querySelector(selector), "::before")
+            .opacity === (selector === ".hero-buttons .outline" ? "1" : "0"),
+        selector,
+      );
+      expect(await button.evaluate((el) => getComputedStyle(el).color)).toBe(
+        "rgb(255, 255, 255)",
+      );
+      if (selector === ".header-quote")
+        await button.screenshot({
+          path: `test-results/button-copper-hover-${theme}-${contrast}.png`,
+        });
       expect(await button.evaluate(appearance)).not.toEqual(before);
       expect(
         await button.evaluate((el) => getComputedStyle(el).boxShadow),
@@ -437,7 +458,7 @@ test("vector logo has editable text and no embedded raster image", async () => {
     "REVESTIMENTOS DECORATIVOS",
   );
   expect(await page.locator(".brand-symbol").getAttribute("src")).toBe(
-    "/images/brand-symbol.svg",
+    "/images/brand/header-symbol-official.svg",
   );
   await page.setViewportSize({ width: 1180, height: 204 });
   await page.goto(`${baseUrl}/images/concretdesign-logo-preview.svg`);
@@ -743,8 +764,38 @@ test.each(["dark", "light"])(
       ),
     ).toBe("fixed");
     expect(
-      await toggle.evaluate((el) => getComputedStyle(el).backgroundImage),
-    ).toContain("rgb(193, 134, 89)");
+      await toggle.evaluate((el) => getComputedStyle(el).backgroundColor),
+    ).toBe("rgb(167, 103, 59)");
+    await page.mouse.move(0, 0);
+    await page.waitForFunction(
+      () =>
+        getComputedStyle(
+          document.querySelector(".floating-whatsapp-toggle"),
+          "::before",
+        ).opacity === "1",
+    );
+    expect(await toggle.evaluate((el) => getComputedStyle(el).color)).toBe(
+      "rgb(33, 25, 12)",
+    );
+    await toggle.hover();
+    await page.waitForFunction(
+      () =>
+        getComputedStyle(
+          document.querySelector(".floating-whatsapp-toggle"),
+          "::before",
+        ).opacity === "0",
+    );
+    expect(await toggle.evaluate((el) => getComputedStyle(el).color)).toBe(
+      "rgb(255, 255, 255)",
+    );
+    await page.mouse.move(0, 0);
+    await page.waitForFunction(
+      () =>
+        getComputedStyle(
+          document.querySelector(".floating-whatsapp-toggle"),
+          "::before",
+        ).opacity === "1",
+    );
     const audit = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
       .analyze();
@@ -1033,5 +1084,106 @@ test.each(["dark", "light"])(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+  },
+);
+
+test("about logo follows the selected theme and persists after reload", async () => {
+  const logo = page.locator(".about-official-logo img");
+  expect(await logo.getAttribute("src")).toBe(
+    "/images/brand/official-colour-light-text-matched.svg",
+  );
+  await page.getByRole("switch").click();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector(".about-official-logo img")
+        ?.getAttribute("src") === "/images/brand/official-colour-dark-text.png",
+  );
+  await page.reload();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector(".about-official-logo img")
+        ?.getAttribute("src") === "/images/brand/official-colour-dark-text.png",
+  );
+  expect(
+    await page
+      .locator(".about-brand-panel")
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe("rgba(0, 0, 0, 0)");
+  await page.getByRole("switch").click();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector(".about-official-logo img")
+        ?.getAttribute("src") ===
+      "/images/brand/official-colour-light-text-matched.svg",
+  );
+});
+
+test("about logo keeps identical geometry when switching theme", async () => {
+  await page.locator("#sobre").scrollIntoViewIfNeeded();
+  const logo = page.locator(".about-official-logo img");
+  await logo.evaluate((img) => img.decode());
+  const bounds = () =>
+    logo.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        width: r.width,
+        height: r.height,
+        x: r.x + scrollX,
+        y: r.y + scrollY,
+      };
+    });
+  const before = await bounds();
+  expect(
+    await logo.evaluate((img) => [img.naturalWidth, img.naturalHeight]),
+  ).toEqual([2406, 1576]);
+  await page.getByRole("switch").click();
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".about-official-logo img")
+      .getAttribute("src")
+      .endsWith("official-colour-dark-text.png"),
+  );
+  await logo.evaluate((img) => img.decode());
+  const after = await bounds();
+  expect(after).toEqual(before);
+  expect(
+    await logo.evaluate((img) => [img.naturalWidth, img.naturalHeight]),
+  ).toEqual([2406, 1576]);
+  await page.setViewportSize({ width: 375, height: 1000 });
+  const mobileBefore = await bounds();
+  await page.getByRole("switch").click();
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".about-official-logo img")
+      .getAttribute("src")
+      .endsWith("official-colour-light-text-matched.svg"),
+  );
+  await logo.evaluate((img) => img.decode());
+  expect(await bounds()).toEqual(mobileBefore);
+});
+
+test.each(["dark", "light"])(
+  "QR artwork has no background or personal caption in %s",
+  async (theme) => {
+    if (theme === "light") await page.getByRole("switch").click();
+    const qr = page.locator(".contact-whatsapp-qr");
+    expect(await qr.getAttribute("href")).toBe("https://wa.me/351963445555");
+    expect(await qr.locator("span").count()).toBe(0);
+    const source = await qr.locator("img").getAttribute("src");
+    expect(source).toBe("/images/whatsapp-qr-transparent.svg");
+    const svg = await (
+      await page.request.get(new URL(source, baseUrl).href)
+    ).text();
+    expect(svg).not.toContain("<rect");
+    expect(svg).not.toContain("<text");
+    expect(svg).not.toContain("Emilly");
+    await qr.scrollIntoViewIfNeeded();
+    await qr.locator("img").evaluate((img) => img.decode());
+    await page
+      .locator(".brochure-section")
+      .screenshot({ path: `test-results/transparent-qr-${theme}.png` });
   },
 );

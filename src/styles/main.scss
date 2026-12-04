@@ -23,6 +23,14 @@ $copper: #b88865;
 :root {
   font-family: "Inter Variable", Inter, Arial, sans-serif;
   color-scheme: dark;
+  --button-copper: #a7673b;
+  --button-logo-gradient: linear-gradient(
+    110deg,
+    #b87a46 0%,
+    #f1ae74 44%,
+    #d18b57 70%,
+    #b87a46 100%
+  );
   --bg: #211f1c;
   --surface: #292621;
   --text: #f7f3f0;
@@ -160,12 +168,12 @@ main:focus {
   align-items: center;
   justify-content: center;
   gap: 24px;
-  background: var(
-    --button-background,
-    linear-gradient(115deg, #c18659, #ab7349)
-  );
-  border: 1px solid #be8c63;
-  color: var(--button-color, #ffffff);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--button-background, var(--button-copper));
+  border: 1px solid var(--button-copper);
+  color: var(--button-color, #21190c);
   padding: 13px 23px;
   min-height: 46px;
   border-radius: 3px;
@@ -181,32 +189,50 @@ main:focus {
 }
 .button:not(:disabled):hover,
 .button:not(:disabled):focus-visible {
-  background: linear-gradient(115deg, #e1c58b, #c3a05d 55%, #b38c49);
-  border-color: #d8bb7e;
-  color: #21190c;
+  border-color: #c7966e;
+  color: #ffffff;
   box-shadow:
-    0 0 22px #c5a36630,
+    0 0 22px #b7865f30,
     0 5px 16px #00000018,
     inset 0 1px 0 #fff2;
   transform: translateY(-2px);
 }
 .button:not(:disabled):active {
   transform: translateY(0);
-  box-shadow: 0 0 12px #c5a36620;
+  box-shadow: 0 0 12px #b7865f20;
 }
 .button.outline {
   border: 1px solid currentColor;
   background: transparent;
   color: var(--button-outline-color, inherit);
 }
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--button-logo-gradient);
+  opacity: 1;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.button:not(:disabled):hover::before,
+.button:not(:disabled):focus-visible::before {
+  opacity: 0;
+}
+.button.outline::before {
+  background: var(--button-copper);
+  opacity: 0;
+}
+.button.outline:hover::before,
+.button.outline:focus-visible::before {
+  opacity: 1;
+}
 .button.outline:hover,
 .button.outline:focus-visible {
-  background: #c5a36618;
-  border-color: #c5a366;
-  color: inherit;
-  box-shadow:
-    0 0 18px #c5a36624,
-    inset 0 0 12px #c5a3660a;
+  border-color: #c7966e;
+  color: #ffffff;
 }
 .text-link {
   display: inline-flex;
@@ -1296,8 +1322,8 @@ main:focus {
   --accent: #ffcf94;
 }
 :root[data-contrast="true"] .button {
-  --button-background: linear-gradient(115deg, #c18659, #ab7349);
-  --button-color: #ffffff;
+  --button-background: var(--button-copper);
+  --button-color: #21190c;
 }
 :root[data-contrast="true"] .outline {
   --button-outline-color: #fff;
@@ -2255,3 +2281,26 @@ body,
 }
 
 @include client-refinements.apply;
+
+.footer-credit {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.footer .footer-credit a {
+  color: #dda979;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 0.18s ease;
+}
+.footer .footer-credit a:hover {
+  opacity: 0.8;
+}
+.footer .footer-credit a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.footer-identity {
+  min-width: 0;
+}

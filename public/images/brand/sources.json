@@ -4,7 +4,12 @@
   "files": {
     "official-light.webp": "Prancheta 1 cópia 2@600x-8.png",
     "official-dark.webp": "Prancheta 1 cópia 3@600x-8.png",
-    "official-colour.webp": "Prancheta 3.png"
+    "official-colour.webp": "Prancheta 3.png",
+    "official-colour-white.png": "Imagem original enviada pelo cliente em 03/12/2026, preservada sem alterações.",
+    "official-colour-light-text.png": "Segunda variante transparente enviada pelo cliente em 03/12/2026; ficheiro original preservado.",
+    "official-colour-dark-text.png": "Variante transparente para o modo claro enviada pelo cliente em 03/12/2026; ficheiro original preservado.",
+    "official-colour-light-text-matched.svg": "Gerado por scripts/build-about-logo.mjs a partir da variante clara original. Mesmos textos e proporções; filtro SVG branco apenas em CONCRET e REVESTIMENTOS DECORATIVOS.",
+    "header-symbol-official.svg": "Símbolo extraído dos grupos vetoriais originais de Ativo 16.svg, fornecido pelo cliente. Texto excluído; texturas e cores preservadas."
   },
   "processing": "Enquadramento e otimização para apresentação web; desenho preservado."
 }

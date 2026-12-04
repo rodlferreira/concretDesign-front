@@ -143,5 +143,6 @@
   "training.text": "ConcretDesignin koristepäällysteiden koulutukselle omistettu tila.",
   "training.details": "Ota yhteyttä tiimiimme saadaksesi selville seuraavat päivämäärät, ohjelmat ja osallistumisehdot.",
   "training.pending": "Uutta tietoa tulossa pian.",
-  "training.images": "Viimeistelyn yksityiskohdat"
+  "training.images": "Viimeistelyn yksityiskohdat",
+  "footer.credit": "Suunnittelu ja toteutus:"
 }

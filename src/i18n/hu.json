@@ -143,5 +143,6 @@
   "training.text": "A ConcretDesign dekorációs burkolatok képzésére szánt tér.",
   "training.details": "A következő időpontokról, programokról és részvételi feltételekről érdeklődjön csapatunknál.",
   "training.pending": "Új információk hamarosan.",
-  "training.images": "Befejezési részletek"
+  "training.images": "Befejezési részletek",
+  "footer.credit": "Tervezés és fejlesztés:"
 }

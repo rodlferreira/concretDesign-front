@@ -12,8 +12,11 @@
   padding: 0;
   border: 1px solid #d2a583;
   border-radius: 50%;
-  background: linear-gradient(135deg, #c18659, #ab7349);
-  color: #fff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--button-copper);
+  color: #21190c;
   box-shadow:
     0 5px 22px #0003,
     inset 0 1px 0 #fff2;
@@ -25,10 +28,10 @@
 }
 .floating-whatsapp-toggle:hover,
 .floating-whatsapp-toggle:focus-visible {
-  background: linear-gradient(135deg, #e1c58b, #b38c49);
-  color: #21190c;
+  border-color: #c7966e;
+  color: #fff;
   box-shadow:
-    0 0 24px #c5a36635,
+    0 0 24px #b7865f35,
     0 5px 18px #0003;
   transform: translateY(-2px);
 }
@@ -60,4 +63,20 @@
 
 .contact-people > .whatsapp-button {
   margin-top: 22px;
+}
+
+.floating-whatsapp-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--button-logo-gradient);
+  opacity: 1;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.floating-whatsapp-toggle:hover::before,
+.floating-whatsapp-toggle:focus-visible::before {
+  opacity: 0;
 }

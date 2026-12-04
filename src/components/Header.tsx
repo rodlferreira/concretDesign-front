@@ -61,7 +61,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         <a className="brand" href="/" aria-label="ConcretDesign">
           <img
             className="brand-symbol"
-            src="/images/brand-symbol.svg"
+            src="/images/brand/header-symbol-official.svg"
             width="92"
             height="92"
             alt=""

@@ -42,11 +42,15 @@
     padding-left: 0;
   }
   .about-brand-panel {
-    background: #000;
+    background: transparent;
+  }
+  .about-brand-panel::before,
+  .about-brand-panel::after {
+    content: none;
   }
   .about-official-logo {
     display: block;
-    width: min(90%, 420px);
+    width: min(100%, 560px);
   }
   .about-official-logo img {
     display: block;

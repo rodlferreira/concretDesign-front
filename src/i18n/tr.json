@@ -143,5 +143,6 @@
   "training.text": "ConcretDesign'ın dekoratif kaplamalar konusunda eğitimine ayrılmış bir alan.",
   "training.details": "Sonraki tarihleri, programları ve katılım koşullarını öğrenmek için ekibimizle görüşün.",
   "training.pending": "Yeni bilgiler yakında gelecek.",
-  "training.images": "Bitirme ayrıntıları"
+  "training.images": "Bitirme ayrıntıları",
+  "footer.credit": "Tasarım ve geliştirme:"
 }

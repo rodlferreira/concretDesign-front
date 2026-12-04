@@ -62,18 +62,17 @@ export function BrochureSection() {
         <div className="brochure-heading">
           <a
             className="contact-whatsapp-qr"
-            href="https://wa.me/351963445555"
-            aria-label={`${t("contact.whatsapp.open")} — Emilly Prado`}
+            href={whatsappUrl}
+            aria-label={t("contact.whatsapp.open")}
             target="_blank"
             rel="noopener noreferrer"
           >
             <img
-              src="/images/whatsapp-emilly-qr.svg"
+              src="/images/whatsapp-qr-transparent.svg"
               width="224"
-              height="262"
-              alt="QR — WhatsApp da Emilly Prado, +351 963 445 555"
+              height="224"
+              alt="QR — WhatsApp ConcretDesign"
             />
-            <span>WhatsApp · Emilly Prado</span>
           </a>
           <div>
             <p className="eyebrow">{t("nav.portfolio")}</p>

@@ -143,5 +143,6 @@
   "training.text": "Ett utrymme dedikerat till utbildning i dekorativa beläggningar av ConcretDesign.",
   "training.details": "För att ta reda på nästa datum, program och villkor för deltagande, prata med vårt team.",
   "training.pending": "Ny information kommer snart.",
-  "training.images": "Efterbehandlingsdetaljer"
+  "training.images": "Efterbehandlingsdetaljer",
+  "footer.credit": "Design och utveckling av"
 }

@@ -260,9 +260,21 @@ export default function App() {
         )}
       </main>
       <footer className="footer section-pad">
-        <span>
-          © {new Date().getFullYear()} ConcretDesign. {t("footer.rights")}
-        </span>
+        <div className="footer-identity">
+          <span>
+            © {new Date().getFullYear()} ConcretDesign. {t("footer.rights")}
+          </span>
+          <p className="footer-credit">
+            {t("footer.credit")}{" "}
+            <a
+              href="https://javastudio.pt/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Java Studio
+            </a>
+          </p>
+        </div>
         <div className="footer-preferences">
           <ContrastToggle />
           <a href="/privacy">{t("privacy")}</a>

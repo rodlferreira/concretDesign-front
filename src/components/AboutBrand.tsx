@@ -1,7 +1,10 @@
+import { useTheme } from "../hooks/useTheme";
 import { useI18n } from "../i18n/I18n";
 
 export function AboutBrand() {
   const { t } = useI18n();
+  const theme = useTheme();
+  const light = theme === "light";
   return (
     <section
       className="about-story section-pad"
@@ -11,9 +14,13 @@ export function AboutBrand() {
       <div className="about-brand-panel">
         <picture className="about-official-logo">
           <img
-            src="/images/brand/official-light.webp"
-            width="1000"
-            height="860"
+            src={
+              light
+                ? "/images/brand/official-colour-dark-text.png"
+                : "/images/brand/official-colour-light-text-matched.svg"
+            }
+            width="2406"
+            height="1576"
             alt="ConcretDesign — Revestimentos decorativos"
             loading="lazy"
           />
