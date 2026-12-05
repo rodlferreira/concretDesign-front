@@ -1,4 +1,6 @@
 import { TrainingPage } from "./components/TrainingPage";
+import { CareersPage } from "./components/CareersPage";
+import { CookieNotice } from "./components/CookieNotice";
 import { ProjectGallery } from "./components/ProjectGallery";
 import { QuotePage } from "./components/QuotePage";
 import { useEffect, useRef, useState } from "react";
@@ -223,6 +225,9 @@ function Privacy() {
       <h1>{t("privacy.title")}</h1>
       <p>{t("privacy.text")}</p>
       <p>{t("preferences")}</p>
+      <h2>{t("consent.title")}</h2>
+      <p>{t("consent.text")}</p>
+      <p>{t("consent.newsletterNote")}</p>
       <p>
         <a href="mailto:geral@concretdesign.pt">geral@concretdesign.pt</a>
       </p>
@@ -250,6 +255,8 @@ export default function App() {
           <QuotePage />
         ) : path === "/formacoes" ? (
           <TrainingPage />
+        ) : path === "/trabalhe-connosco" ? (
+          <CareersPage />
         ) : path === "/privacy" ? (
           <Privacy />
         ) : (
@@ -277,10 +284,20 @@ export default function App() {
         </div>
         <div className="footer-preferences">
           <ContrastToggle />
+          <button
+            type="button"
+            className="consent-preferences"
+            onClick={() =>
+              window.dispatchEvent(new Event("concret:open-consent"))
+            }
+          >
+            {t("consent.settings")}
+          </button>
           <a href="/privacy">{t("privacy")}</a>
         </div>
       </footer>
       <FloatingWhatsApp />
+      <CookieNotice />
     </>
   );
 }

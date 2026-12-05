@@ -11,6 +11,17 @@ for (const { code } of languages) {
     for (const key of Object.keys(base)) {
       if (typeof catalog[key] !== "string" || !catalog[key].trim())
         errors.push(`${code}: missing ${key}`);
+      else {
+        const placeholders = (value) =>
+          [...value.matchAll(/\{[a-zA-Z][a-zA-Z0-9_]*\}/g)]
+            .map((match) => match[0])
+            .sort();
+        if (
+          JSON.stringify(placeholders(base[key])) !==
+          JSON.stringify(placeholders(catalog[key]))
+        )
+          errors.push(`${code}: invalid placeholders in ${key}`);
+      }
     }
     for (const key of Object.keys(catalog)) {
       if (!(key in base)) errors.push(`${code}: unknown ${key}`);

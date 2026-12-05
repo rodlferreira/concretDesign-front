@@ -1,11 +1,7 @@
-import { ArrowRight, FileDown, Mail, Phone, MessageCircle } from "lucide-react";
+import { ArrowRight, FileDown, Mail } from "lucide-react";
 import { useI18n } from "../i18n/I18n";
-import {
-  contacts,
-  generalEmail,
-  brochureUrl,
-  whatsappUrl,
-} from "../lib/config";
+import { TrainingSection } from "./TrainingSection";
+import { generalEmail, brochureUrl, whatsappUrl } from "../lib/config";
 
 export function Contact() {
   const { t } = useI18n();
@@ -20,33 +16,7 @@ export function Contact() {
           <ArrowRight size={18} />
         </a>
       </div>
-      <aside className="contact-people">
-        <MessageCircle className="whatsapp-icon" size={35} strokeWidth={1.4} />
-        <h2>{t("contact.whatsapp")}</h2>
-        <p>{t("contact.whatsapp.text")}</p>
-        {contacts.map((person) => (
-          <address key={person.name}>
-            <strong>{person.name}</strong>
-            <a href={`tel:+${person.digits}`}>
-              <Phone size={14} />
-              {person.phone}
-            </a>
-            <a href={`mailto:${person.email}`}>
-              <Mail size={14} />
-              {person.email}
-            </a>
-          </address>
-        ))}
-        <a
-          className="button outline whatsapp-button"
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t("contact.whatsapp.open")}
-          <ArrowRight size={16} />
-        </a>
-      </aside>
+      <TrainingSection />
     </section>
   );
 }

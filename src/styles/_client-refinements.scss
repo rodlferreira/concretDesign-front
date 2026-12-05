@@ -68,12 +68,14 @@
   .language-flag {
     display: inline-block;
     object-fit: cover;
-    border-radius: 2px;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
     box-shadow: 0 0 0 1px #ffffff25;
   }
   .language-grid button .language-flag {
     width: 28px;
-    height: 21px;
+    height: 28px;
     margin: 0 auto 5px;
   }
   .brochure-section {

@@ -115,6 +115,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
               aria-label={t("language")}
               aria-expanded={langOpen}
               aria-controls="languages"
+              disabled={loading}
               onClick={() => setLangOpen(!langOpen)}
             >
               <img
@@ -158,9 +159,9 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
                         aria-pressed={locale === l.code}
                         disabled={loading}
                         onClick={async () => {
-                          await change(l.code);
                           setLangOpen(false);
                           setQuery("");
+                          await change(l.code);
                           langButton.current?.focus();
                         }}
                       >

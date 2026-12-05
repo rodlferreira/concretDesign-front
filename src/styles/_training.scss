@@ -1,0 +1,372 @@
+.training-section,
+.contact .training-section,
+.training-dialog {
+  --training-bg: var(--bg);
+  --training-panel: var(--surface);
+  --training-text: var(--text);
+  --training-muted: var(--muted);
+  --training-accent: var(--accent);
+  --training-line: var(--line);
+  --training-selected: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--training-text);
+
+  p,
+  li {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--training-muted);
+  }
+
+  .training-eyebrow {
+    color: var(--training-accent);
+    font-size: 0.8125rem;
+    font-weight: 450;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    margin: 0 0 16px;
+  }
+
+  .training-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 1px solid var(--training-accent);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--training-text);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-top: 24px;
+
+    &:hover {
+      background: var(--training-selected);
+    }
+  }
+
+  .training-conditions {
+    margin: 28px 0 0;
+    font-size: 0.8125rem;
+    color: var(--training-muted);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--training-accent);
+    outline-offset: 5px;
+  }
+}
+
+.training-section,
+.contact .training-section {
+  // Keep the contact section's existing texture visible through the whole area.
+  background: transparent;
+  padding: clamp(30px, 3vw, 56px) 0 0;
+  border-top: 1px solid var(--training-line);
+
+  &.training-page.section-pad {
+    min-height: 0;
+    background: var(--training-bg);
+    padding: 32px var(--gutter) 48px;
+    border-top: 0;
+  }
+
+  .training-back {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.875rem;
+    margin-bottom: 36px;
+  }
+
+  .training-intro h1,
+  .training-intro h2 {
+    font-size: clamp(1.875rem, 3vw, 3rem);
+    line-height: 1.15;
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    margin-bottom: 16px;
+  }
+
+  .training-subtitle {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .training-courses {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 1.5vw, 28px);
+    margin: 34px 0 32px;
+  }
+
+  .training-course {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    padding: clamp(22px, 2vw, 32px);
+    border: 1px solid var(--training-line);
+    border-radius: 0;
+    background: var(--training-panel);
+    color: var(--training-text);
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+
+    &[aria-pressed="true"],
+    &:hover {
+      border-color: var(--training-accent);
+      background: var(--training-selected);
+    }
+
+    strong {
+      display: block;
+      font-size: clamp(1.125rem, 1.4vw, 1.5rem);
+      font-weight: 400;
+      line-height: 1.3;
+      margin: 0 0 10px;
+    }
+  }
+
+  .training-course-category {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--training-accent);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-bottom: 26px;
+  }
+
+  .training-course-summary {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--training-muted);
+  }
+
+  .training-programme {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 7vw, 140px);
+    padding-top: 30px;
+    border-top: 1px solid var(--training-line);
+  }
+
+  .training-selection h2,
+  .training-selection h3 {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-weight: 400;
+    margin: 0 0 16px;
+  }
+
+  .training-selection p:not(.training-eyebrow) {
+    max-width: 540px;
+    margin: 0;
+  }
+
+  .training-accordion details {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--training-line);
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    p,
+    ul {
+      margin: 12px 28px 0 0;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li + li {
+      margin-top: 10px;
+    }
+  }
+
+  .training-accordion summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    list-style: none;
+    min-height: 44px;
+    font-size: 1rem;
+    line-height: 1.5;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .training-expand-icon {
+    display: inline-flex;
+    color: var(--training-accent);
+  }
+
+  .training-minus,
+  details[open] .training-plus {
+    display: none;
+  }
+
+  details[open] .training-minus {
+    display: block;
+  }
+
+  .training-contact-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid var(--training-line);
+    margin-top: 28px;
+    padding-block: 22px 4px;
+
+    p {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      min-width: 0;
+      gap: 12px 28px;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+
+    .training-careers-link {
+      justify-self: center;
+      text-align: center;
+      color: var(--training-accent);
+      letter-spacing: 0.1em;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border-bottom: 1px solid currentColor;
+    }
+  }
+}
+
+.contact.section-pad:has(> .training-section) {
+  --muted: inherit;
+  --line: inherit;
+  --accent: inherit;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.training-dialog {
+  width: min(660px, calc(100% - 32px));
+  max-height: calc(100dvh - 40px);
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--training-line);
+  border-radius: 4px;
+  background: var(--training-bg);
+  box-shadow: 0 24px 80px #0006;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background: #000a;
+    backdrop-filter: blur(4px);
+  }
+
+  .training-dialog-close {
+    float: right;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px 0 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--training-text);
+
+    &:hover {
+      background: var(--training-panel);
+    }
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    line-height: 1.2;
+    font-weight: 400;
+    margin: 0 0 16px;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin: 24px 0 12px;
+  }
+
+  ul {
+    padding-left: 20px;
+    margin: 0;
+  }
+
+  li + li {
+    margin-top: 10px;
+  }
+
+  // Dialog text is immediately readable, including when opened during a scroll reveal.
+  .reveal-ready {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .training-section,
+  .contact .training-section {
+    .training-contact-strip {
+      grid-template-columns: minmax(0, 1fr);
+
+      > div {
+        justify-content: flex-start;
+      }
+    }
+
+    .training-courses,
+    .training-programme {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .training-courses {
+      gap: 14px;
+    }
+
+    .training-course-category {
+      margin-bottom: 18px;
+    }
+
+    .training-programme {
+      gap: 30px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .training-course {
+    transition: none;
+  }
+}

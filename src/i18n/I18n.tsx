@@ -7,6 +7,7 @@ import {
 } from "react";
 import pt from "./pt-PT.json";
 import languages from "./languages.json";
+import { readConsent, preferenceKeys } from "../lib/consent";
 export { languages };
 export type Key = keyof typeof pt;
 type Catalog = Record<Key, string>;
@@ -21,6 +22,8 @@ const Context = createContext({
   loading: false,
 });
 export function stored(key: string) {
+  if (preferenceKeys.includes(key) && readConsent()?.preferences === false)
+    return null;
   try {
     return localStorage.getItem(key);
   } catch {
@@ -28,6 +31,8 @@ export function stored(key: string) {
   }
 }
 export function persist(key: string, value: string) {
+  if (preferenceKeys.includes(key) && readConsent()?.preferences !== true)
+    return;
   try {
     localStorage.setItem(key, value);
   } catch {
@@ -56,7 +61,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const code = stored("concret.locale");
     if (code) void change(code);
   }, []);
-  const t = (key: Key) => catalog[key];
+  const t = (key: Key) => catalog[key] || pt[key];
   useEffect(() => {
     document.title = t("seo.title");
     document

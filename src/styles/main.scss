@@ -5,6 +5,9 @@
 @use "about-brand";
 @use "floating-whatsapp";
 @use "quote-dialog";
+@use "training";
+@use "careers";
+@use "cookie-notice";
 @font-face {
   font-family: "ConcretReferenceName";
   src: url("/fonts/concret-reference-name.woff2") format("woff2");
@@ -499,6 +502,7 @@ main:focus {
 }
 .hero:after,
 .process:after,
+.careers-page:after,
 .contact:after {
   content: "";
   position: absolute;

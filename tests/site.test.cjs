@@ -1,7 +1,7 @@
 const { chromium } = require("playwright");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { spawn } = require("node:child_process");
-const { mkdtempSync, rmSync, mkdirSync } = require("node:fs");
+const { mkdtempSync, rmSync, mkdirSync, readFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join, resolve } = require("node:path");
 const { randomBytes } = require("node:crypto");
@@ -86,6 +86,13 @@ beforeEach(async () => {
     viewport: { width: 1440, height: 1000 },
     reducedMotion: "reduce",
   });
+  if (!expect.getState().currentTestName.startsWith("cookie consent"))
+    await context.addInitScript(() =>
+      localStorage.setItem(
+        "concret.consent",
+        JSON.stringify({ version: 1, preferences: true }),
+      ),
+    );
   page = await context.newPage();
   await page.goto(baseUrl);
   await page.locator("h1").waitFor();
@@ -340,6 +347,7 @@ test("all published languages load complete pages without horizontal overflow", 
       (code) => document.documentElement.lang === code,
       language.code,
     );
+    await page.locator(".language-panel").waitFor({ state: "hidden" });
     expect(await page.locator("h1").textContent()).toBeTruthy();
     for (const width of [375, 768, 1280, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
@@ -1021,13 +1029,10 @@ test.each(["dark", "light"])(
       await page.locator(".brochure-section .contact-portfolio").count(),
     ).toBe(1);
     expect(await page.locator("#contactos .contact-portfolio").count()).toBe(0);
-    expect(
-      await page
-        .locator("#contactos")
-        .evaluate((el) =>
-          el.lastElementChild.classList.contains("contact-people"),
-        ),
-    ).toBe(true);
+    expect(await page.locator("#contactos > .training-section").count()).toBe(
+      1,
+    );
+    expect(await page.locator("#contactos .training-course").count()).toBe(3);
     await page
       .getByRole("button", { name: "Escolher idioma", exact: true })
       .click();
@@ -1057,9 +1062,12 @@ test.each(["dark", "light"])(
     await page.getByRole("link", { name: "Formações", exact: true }).click();
     await page.waitForURL("**/formacoes");
     expect(await page.locator(".training-page h1").textContent()).toBe(
-      "O detalhe começa no conhecimento.",
+      "Aprender. Experimentar. Aplicar.",
     );
-    expect(await page.locator(".training-detail-images img").count()).toBe(3);
+    expect(await page.locator(".training-course").count()).toBe(3);
+    expect(await page.locator(".training-subtitle").textContent()).toBe(
+      "Da base ao acabamento.",
+    );
     const audit = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
       .analyze();
@@ -1086,6 +1094,221 @@ test.each(["dark", "light"])(
     ).toBe(true);
   },
 );
+
+test.each(["dark", "light"])(
+  "training cards open individual accessible modals and restore focus in %s",
+  async (theme) => {
+    await page.goto(`${baseUrl}/formacoes`);
+    if (theme === "light") await page.getByRole("switch").click();
+    const cards = page.locator(".training-course");
+    const titles = [
+      "Primeiro contacto",
+      "Técnicas de aplicação",
+      "Formação para equipas",
+    ];
+    const distinctiveTopics = [
+      "Distinguir microcimento",
+      "movimentos da talocha",
+      "amostras de referência",
+    ];
+    for (let index = 0; index < titles.length; index++) {
+      await cards.nth(index).focus();
+      await page.keyboard.press("Enter");
+      const dialog = page.getByRole("dialog", {
+        name: titles[index],
+        exact: true,
+      });
+      await dialog.waitFor();
+      expect(await dialog.getAttribute("open")).not.toBeNull();
+      expect(await dialog.textContent()).toContain(distinctiveTopics[index]);
+      const emailLink = await dialog.locator("a").getAttribute("href");
+      expect(emailLink).toMatch(/^mailto:geral@concretdesign\.pt\?/);
+      const emailFields = new URLSearchParams(emailLink.split("?")[1]);
+      expect(emailFields.get("subject")).toContain(titles[index]);
+      expect(emailFields.get("body")).toContain(titles[index]);
+      expect(emailFields.get("body")).toContain("condições de participação");
+      expect(
+        await page.locator(".training-selection a").getAttribute("href"),
+      ).toBe(emailLink);
+      expect(
+        await page.locator("body").evaluate((el) => el.style.overflow),
+      ).toBe("hidden");
+      // Both forward and reverse keyboard navigation stay in the native modal.
+      await page.keyboard.press("Shift+Tab");
+      expect(
+        await dialog.evaluate((el) => el.contains(document.activeElement)),
+      ).toBe(true);
+      await page.keyboard.press("Tab");
+      expect(
+        await dialog.evaluate((el) => el.contains(document.activeElement)),
+      ).toBe(true);
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      expect(
+        await cards.nth(index).evaluate((el) => el === document.activeElement),
+      ).toBe(true);
+      expect(
+        await page.locator("body").evaluate((el) => el.style.overflow),
+      ).toBe("");
+      expect(await page.locator(".training-selection h2").textContent()).toBe(
+        titles[index],
+      );
+      expect(await cards.nth(index).getAttribute("aria-pressed")).toBe("true");
+    }
+    await cards.first().click();
+    await page.getByRole("dialog").waitFor();
+    const bounds = await page.getByRole("dialog").boundingBox();
+    // Clicking panel padding keeps the modal open; clicking the backdrop closes it.
+    await page.mouse.click(bounds.x + 5, bounds.y + 5);
+    expect(await page.getByRole("dialog").isVisible()).toBe(true);
+    await page.mouse.click(10, 10);
+    await page.locator(".training-dialog").waitFor({ state: "hidden" });
+    await cards.nth(1).click();
+    await page
+      .getByRole("button", { name: "Fechar informações da formação" })
+      .click();
+    await page.locator(".training-dialog").waitFor({ state: "hidden" });
+    expect(
+      await cards.nth(1).evaluate((el) => el === document.activeElement),
+    ).toBe(true);
+  },
+);
+
+test("training accordions toggle by keyboard and show the selected course content", async () => {
+  await page.goto(`${baseUrl}/formacoes`);
+  const details = page.locator(".training-accordion details");
+  expect(await details.nth(0).getAttribute("open")).not.toBeNull();
+  await details.nth(0).locator("summary").click();
+  expect(await details.nth(0).getAttribute("open")).toBeNull();
+  expect(await details.nth(0).locator(".training-plus").isVisible()).toBe(true);
+  await details.nth(1).locator("summary").focus();
+  await page.keyboard.press("Enter");
+  expect(await details.nth(1).getAttribute("open")).not.toBeNull();
+  expect(await details.nth(1).locator(".training-minus").isVisible()).toBe(
+    true,
+  );
+  expect(await details.nth(1).locator("p").isVisible()).toBe(true);
+  await page.keyboard.press("Space");
+  expect(await details.nth(1).getAttribute("open")).toBeNull();
+  await page.locator(".training-course").nth(2).click();
+  await page.getByRole("dialog").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator(".training-dialog").waitFor({ state: "hidden" });
+  await details.nth(0).locator("summary").click();
+  await details.nth(2).locator("summary").click();
+  expect(await details.nth(0).textContent()).toContain(
+    "critérios de acabamento",
+  );
+  expect(await details.nth(2).locator("p").textContent()).toContain(
+    "objetivos, a experiência",
+  );
+  expect(await details.nth(0).getAttribute("open")).not.toBeNull();
+  expect(await details.nth(2).getAttribute("open")).not.toBeNull();
+});
+
+test.each(["dark", "light"])(
+  "training desktop and mobile layouts and modal pass accessibility checks in %s",
+  async (theme) => {
+    await page.goto(`${baseUrl}/formacoes`);
+    if (theme === "light") await page.getByRole("switch").click();
+    const runtimeErrors = [];
+    page.on("pageerror", (error) => runtimeErrors.push(error.message));
+    for (const width of [1920, 768, 375, 320]) {
+      await page.setViewportSize({
+        width,
+        height: width === 1920 ? 1080 : 812,
+      });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      const boxes = await page
+        .locator(".training-course")
+        .evaluateAll((items) =>
+          items.map((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect();
+            return { x, y, width, height };
+          }),
+        );
+      if (width >= 768) expect(boxes[0].y).toBe(boxes[2].y);
+      else
+        expect(boxes[1].y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height);
+      if (width === 1920 || width === 375) {
+        const audit = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(audit.violations).toEqual([]);
+        await page.screenshot({
+          path: `test-results/training-review-${theme}-${width}.png`,
+          fullPage: true,
+        });
+      }
+      await page.locator(".training-course").nth(1).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.waitFor();
+      expect(
+        await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+      const bounds = await dialog.boundingBox();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      if (width === 1920 || width === 375) {
+        const audit = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(audit.violations).toEqual([]);
+        await page.screenshot({
+          path: `test-results/training-review-modal-${theme}-${width}.png`,
+        });
+      }
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+    }
+    await page
+      .getByRole("button", { name: "Alto contraste", exact: true })
+      .click();
+    const audit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(audit.violations).toEqual([]);
+    expect(runtimeErrors).toEqual([]);
+  },
+  45000,
+);
+
+test("training content follows English and French without an English fallback", async () => {
+  await page.goto(`${baseUrl}/formacoes`);
+  await page
+    .getByRole("button", { name: "Escolher idioma", exact: true })
+    .click();
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.waitForFunction(() => document.documentElement.lang === "en");
+  expect(await page.locator(".training-section").getAttribute("lang")).toBe(
+    "en",
+  );
+  expect(await page.locator(".training-section h1").textContent()).toBe(
+    "Learn. Experiment. Apply.",
+  );
+  await page.locator(".training-course").nth(2).click();
+  await page
+    .getByRole("dialog", { name: "Training for teams", exact: true })
+    .waitFor();
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: "Choose language", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Français", exact: true }).click();
+  await page.waitForFunction(() => document.documentElement.lang === "fr");
+  expect(await page.locator(".training-section").getAttribute("lang")).toBe(
+    "fr",
+  );
+  const french = require("../src/i18n/fr.json");
+  expect(await page.locator(".training-section h1").textContent()).toBe(
+    french["training.ui.title"],
+  );
+  expect(await page.locator(".training-course").count()).toBe(3);
+});
 
 test("about logo follows the selected theme and persists after reload", async () => {
   const logo = page.locator(".about-official-logo img");
@@ -1187,3 +1410,536 @@ test.each(["dark", "light"])(
       .screenshot({ path: `test-results/transparent-qr-${theme}.png` });
   },
 );
+
+test("careers link is centred and opens the complete application form", async () => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const link = page.getByRole("link", {
+    name: "TRABALHE CONNOSCO",
+    exact: true,
+  });
+  expect(await link.getAttribute("href")).toBe("/trabalhe-connosco");
+  await link.scrollIntoViewIfNeeded();
+  expect(
+    await link.evaluate((el) => {
+      const link = el.getBoundingClientRect();
+      const strip = el.parentElement.getBoundingClientRect();
+      return Math.abs(link.x + link.width / 2 - strip.x - strip.width / 2);
+    }),
+  ).toBeLessThan(1);
+  await link.click();
+  await page.waitForURL("**/trabalhe-connosco");
+  expect(await page.locator("h1").textContent()).toBe("Trabalhe connosco.");
+  for (const id of ["name", "nif", "email", "phone", "birthDate", "location"]) {
+    expect(
+      await page.locator(`#career-${id}`).getAttribute("required"),
+    ).not.toBeNull();
+  }
+  expect(
+    await page.locator("#career-qualifications").getAttribute("required"),
+  ).toBeNull();
+  expect(await page.locator(".careers-skills input").count()).toBe(7);
+});
+
+test("careers validation, review and editing preserve data and prepare a correctly addressed email", async () => {
+  await page.goto(`${baseUrl}/trabalhe-connosco`);
+  const requests = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST") requests.push(request.url());
+  });
+  await page
+    .getByRole("button", { name: "Rever candidatura", exact: true })
+    .click();
+  expect(await page.getByRole("alert").isVisible()).toBe(true);
+  expect(
+    await page
+      .locator(".careers-errors")
+      .evaluate((el) => el === document.activeElement),
+  ).toBe(true);
+  expect(await page.locator("#career-nif").getAttribute("aria-invalid")).toBe(
+    "true",
+  );
+  await page.locator("#career-name").fill("Candidatura de Teste");
+  await page.locator("#career-nif").fill("123456789");
+  await page.locator("#career-email").fill("candidatura@example.test");
+  await page.locator("#career-phone").fill("+351 900 000 000");
+  await page.locator("#career-birthDate").fill("1992-06-15");
+  await page.locator("#career-location").fill("Lisboa");
+  await page.locator("#career-role").selectOption("applicator");
+  await page.locator("#career-experience").selectOption("3to5");
+  await page.locator('input[name="skills"][value="micro"]').check();
+  await page.locator('input[name="skills"][value="preparation"]').check();
+  await page
+    .locator("#career-qualifications")
+    .fill(
+      "Experiência em preparação de suportes e microcimento. Formação em segurança.",
+    );
+  await page.locator("#career-portfolio").fill("javascript:alert(1)");
+  await page.locator("#career-consent").check();
+  await page
+    .getByRole("button", { name: "Rever candidatura", exact: true })
+    .click();
+  expect(await page.locator("#career-error-portfolio").textContent()).toContain(
+    "https://",
+  );
+  await page
+    .locator("#career-portfolio")
+    .fill("https://example.test/portfolio");
+  await page
+    .getByRole("button", { name: "Rever candidatura", exact: true })
+    .click();
+  await page.locator(".careers-review").waitFor();
+  expect(await page.locator(".careers-review").textContent()).toContain(
+    "Candidatura de Teste",
+  );
+  expect(await page.locator(".careers-review").textContent()).toContain(
+    "Microcimento",
+  );
+  const href = await page
+    .getByRole("link", { name: "Preparar email de candidatura" })
+    .getAttribute("href");
+  expect(href).toMatch(/^mailto:geral@concretdesign\.pt\?/);
+  const email = new URLSearchParams(href.split("?")[1]);
+  expect(email.get("subject")).toContain("Candidatura de Teste");
+  expect(email.get("body")).toContain("123456789");
+  expect(email.get("body")).toContain("candidatura@example.test");
+  expect(email.get("body")).toContain("Formação em segurança");
+  expect(email.get("body")).toContain("Microcimento");
+  await page.getByRole("button", { name: "Editar dados", exact: true }).click();
+  expect(await page.locator("#career-name").inputValue()).toBe(
+    "Candidatura de Teste",
+  );
+  expect(await page.locator("#career-qualifications").inputValue()).toContain(
+    "microcimento",
+  );
+  expect(
+    await page.locator('input[name="skills"][value="micro"]').isChecked(),
+  ).toBe(true);
+  expect(await page.evaluate(() => new URL(location.href).search)).toBe("");
+  expect(requests).toEqual([]);
+  expect(
+    await page.evaluate(() =>
+      Object.values(localStorage).some(
+        (value) =>
+          value.includes("123456789") ||
+          value.includes("candidatura@example.test"),
+      ),
+    ),
+  ).toBe(false);
+});
+
+test("careers accepts optional professional fields left empty and rejects future birth dates", async () => {
+  await page.goto(`${baseUrl}/trabalhe-connosco`);
+  for (const [name, value] of Object.entries({
+    name: "Teste Candidatura",
+    nif: "123456789",
+    email: "teste@example.test",
+    phone: "900000000",
+    birthDate: "2099-01-01",
+    location: "Porto",
+  }))
+    await page.locator(`#career-${name}`).fill(value);
+  await page.locator("#career-role").selectOption("assistant");
+  await page.locator("#career-consent").check();
+  await page
+    .getByRole("button", { name: "Rever candidatura", exact: true })
+    .click();
+  expect(await page.locator("#career-error-birthDate").isVisible()).toBe(true);
+  await page.locator("#career-birthDate").fill("1995-08-20");
+  await page
+    .getByRole("button", { name: "Rever candidatura", exact: true })
+    .click();
+  await page.locator(".careers-review").waitFor();
+  expect(await page.locator(".careers-review").textContent()).toContain(
+    "Não indicado",
+  );
+});
+
+test.each(["dark", "light"])(
+  "careers layouts, form and review remain accessible in %s",
+  async (theme) => {
+    await page.goto(`${baseUrl}/trabalhe-connosco`);
+    if (theme === "light") await page.getByRole("switch").click();
+    for (const width of [1920, 768, 375, 320]) {
+      await page.setViewportSize({
+        width,
+        height: width === 1920 ? 1080 : 812,
+      });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      if (width === 1920 || width === 375) {
+        const audit = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(audit.violations).toEqual([]);
+        await page.screenshot({
+          path: `test-results/careers-${theme}-${width}.png`,
+          fullPage: true,
+        });
+      }
+    }
+    await page
+      .getByRole("button", { name: "Alto contraste", exact: true })
+      .click();
+    const audit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(audit.violations).toEqual([]);
+  },
+  45000,
+);
+
+test("all 48 locales translate careers fields, options, validation and training modals", async () => {
+  const languages = require("../src/i18n/languages.json");
+  const runtimeErrors = [];
+  page.on("pageerror", (error) => runtimeErrors.push(error.message));
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const { code } of languages) {
+    const catalog = require(`../src/i18n/${code}.json`);
+    await page.evaluate(
+      (locale) => localStorage.setItem("concret.locale", locale),
+      code,
+    );
+    await page.goto(`${baseUrl}/trabalhe-connosco`);
+    await page.waitForFunction(
+      (locale) => document.documentElement.lang === locale,
+      code,
+    );
+    await page.locator(".careers-form").waitFor();
+    await page.waitForFunction(
+      (title) =>
+        document.querySelector(".careers-heading h1")?.textContent === title,
+      catalog["careers.title"],
+    );
+    expect(await page.locator("h1").textContent()).toBe(
+      catalog["careers.title"],
+    );
+    expect(
+      await page.locator('label[for="career-name"] > span').textContent(),
+    ).toContain(catalog["careers.field.name"]);
+    expect(
+      await page
+        .locator('#career-role option[value="applicator"]')
+        .textContent(),
+    ).toBe(catalog["careers.role.applicator"]);
+    await page.locator(".careers-submit").click();
+    expect(await page.locator("#career-error-nif").textContent()).toBe(
+      catalog["careers.error.nif"],
+    );
+    expect(
+      await page.locator("#career-qualifications").getAttribute("placeholder"),
+    ).toBe(catalog["careers.qualificationsHint"]);
+    expect(await page.locator("#careers-cv-label").textContent()).toContain(
+      catalog["careers.field.cv"],
+    );
+    expect(await page.locator("#careers-cv-hint").textContent()).toBe(
+      catalog["careers.cvHint"],
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.locator(".consent-preferences").click();
+    const cookiePopup = page.locator(".cookie-notice");
+    expect(await cookiePopup.locator("h2").textContent()).toBe(
+      catalog["consent.title"],
+    );
+    await cookiePopup.getByRole("checkbox").check();
+    await cookiePopup.getByRole("button").last().click();
+    expect(await page.locator("#newsletter-email-error").textContent()).toBe(
+      catalog["consent.emailError"],
+    );
+    await cookiePopup.getByRole("checkbox").uncheck();
+    await cookiePopup.getByRole("button").last().click();
+    await cookiePopup.waitFor({ state: "hidden" });
+    await page.goto(`${baseUrl}/formacoes`);
+    await page.waitForFunction(
+      (locale) => document.documentElement.lang === locale,
+      code,
+    );
+    await page.waitForFunction(
+      (title) =>
+        document.querySelector(".training-section h1")?.textContent === title,
+      catalog["training.ui.title"],
+    );
+    expect(await page.locator(".training-section h1").textContent()).toBe(
+      catalog["training.ui.title"],
+    );
+    expect(await page.locator(".training-section").getAttribute("lang")).toBe(
+      code,
+    );
+    await page.locator(".training-course").first().click();
+    await page.getByRole("dialog").waitFor();
+    expect(await page.locator("dialog h2").textContent()).toBe(
+      catalog["training.course.fundamentals.title"],
+    );
+    const href = await page
+      .locator("dialog .training-cta")
+      .getAttribute("href");
+    expect(decodeURIComponent(href)).toContain(
+      catalog["training.course.fundamentals.title"],
+    );
+    expect(href).not.toContain("%7Bcourse%7D");
+    await page.keyboard.press("Escape");
+    await page.locator(".training-dialog").waitFor({ state: "hidden" });
+  }
+  expect(runtimeErrors).toEqual([]);
+}, 120000);
+
+test("careers CV validation, removal and email draft contain the actual attachment", async () => {
+  await page.goto(`${baseUrl}/trabalhe-connosco`);
+  const file = page.locator("#career-cv");
+  await file.setInputFiles({
+    name: "cv.exe",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("test"),
+  });
+  expect(await page.locator("#career-error-cv").textContent()).toContain("PDF");
+  await file.setInputFiles({
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.alloc(5 * 1024 * 1024 + 1, 1),
+  });
+  expect(await page.locator("#career-error-cv").textContent()).toContain(
+    "5 MB",
+  );
+  const bytes = Buffer.from(
+    "%PDF-1.4\nCV ficticio para teste automatizado.\n%%EOF",
+  );
+  await file.setInputFiles({
+    name: "cv-teste.pdf",
+    mimeType: "application/pdf",
+    buffer: bytes,
+  });
+  expect(await page.locator(".careers-file-selection").textContent()).toContain(
+    "cv-teste.pdf",
+  );
+  await page.getByRole("button", { name: "Remover CV", exact: true }).click();
+  expect(await page.locator(".careers-file-selection").textContent()).toContain(
+    "Nenhum CV anexado",
+  );
+  await file.setInputFiles({
+    name: "cv-teste.pdf",
+    mimeType: "application/pdf",
+    buffer: bytes,
+  });
+  for (const [name, value] of Object.entries({
+    name: "Candidatura de Teste",
+    nif: "123456789",
+    email: "teste@example.test",
+    phone: "900000000",
+    birthDate: "1995-08-20",
+    location: "Porto",
+  }))
+    await page.locator(`#career-${name}`).fill(value);
+  await page.locator("#career-role").selectOption("assistant");
+  await page.locator("#career-consent").check();
+  await page
+    .getByRole("button", { name: "Rever candidatura", exact: true })
+    .click();
+  await page.locator(".careers-review").waitFor();
+  expect(await page.locator(".careers-review dl").textContent()).toContain(
+    "cv-teste.pdf",
+  );
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(audit.violations).toEqual([]);
+  const downloadEvent = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Descarregar email com CV", exact: true })
+    .click();
+  const download = await downloadEvent;
+  const path = join(directory, "candidatura.eml");
+  await download.saveAs(path);
+  const draft = readFileSync(path, "utf8");
+  expect(draft).toContain("X-Unsent: 1");
+  expect(draft).toContain("To: geral@concretdesign.pt");
+  expect(draft).toContain(
+    'Content-Disposition: attachment; filename="cv-teste.pdf"',
+  );
+  expect(draft).toContain(bytes.toString("base64"));
+  const body = draft.match(
+    /Content-Type: text\/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([\s\S]*?)\r\n\r\n--/,
+  )[1];
+  expect(
+    Buffer.from(body.replace(/\s/g, ""), "base64").toString("utf8"),
+  ).toContain("Candidatura de Teste");
+  await page.getByRole("button", { name: "Editar dados", exact: true }).click();
+  expect(await page.locator(".careers-file-selection").textContent()).toContain(
+    "cv-teste.pdf",
+  );
+});
+
+test("language flags are circular in the header and all 48 language options", async () => {
+  expect(
+    await page
+      .locator(".language-toggle .language-flag")
+      .evaluate((el) => getComputedStyle(el).borderRadius),
+  ).toBe("50%");
+  await page
+    .getByRole("button", { name: "Escolher idioma", exact: true })
+    .click();
+  const flags = await page
+    .locator(".language-grid .language-flag")
+    .evaluateAll((items) =>
+      items.map((el) => {
+        const rect = el.getBoundingClientRect();
+        return {
+          radius: getComputedStyle(el).borderRadius,
+          square: rect.width === rect.height,
+        };
+      }),
+    );
+  expect(flags).toHaveLength(48);
+  expect(flags.every((flag) => flag.radius === "50%" && flag.square)).toBe(
+    true,
+  );
+});
+
+test("cookie consent essential-only choice is independent of newsletter and prevents preference storage", async () => {
+  const dialog = page.getByRole("dialog", {
+    name: "Cookies e preferências",
+    exact: true,
+  });
+  await dialog.waitFor();
+  expect(await dialog.getByRole("checkbox").isChecked()).toBe(false);
+  expect(
+    await page.evaluate(() => localStorage.getItem("concret.theme")),
+  ).toBeNull();
+  let requests = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/api/newsletter")) requests++;
+  });
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(audit.violations).toEqual([]);
+  await dialog
+    .getByRole("button", { name: "Apenas essenciais", exact: true })
+    .click();
+  await dialog.waitFor({ state: "hidden" });
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("concret.consent")).preferences,
+    ),
+  ).toBe(false);
+  await page.getByRole("switch").click();
+  expect(
+    await page.evaluate(() => localStorage.getItem("concret.theme")),
+  ).toBeNull();
+  await page.reload();
+  expect(await page.locator(".cookie-notice").count()).toBe(0);
+  expect(requests).toBe(0);
+});
+
+test("cookie consent preference acceptance persists and can be reopened", async () => {
+  await page
+    .getByRole("button", { name: "Aceitar preferências", exact: true })
+    .click();
+  await page.getByRole("switch").click();
+  expect(await page.evaluate(() => localStorage.getItem("concret.theme"))).toBe(
+    "light",
+  );
+  await page.reload();
+  expect(await page.locator("html").getAttribute("data-theme")).toBe("light");
+  expect(await page.locator(".cookie-notice").count()).toBe(0);
+  await page.getByRole("button", { name: "Cookies", exact: true }).click();
+  const dialog = page.getByRole("dialog", {
+    name: "Cookies e preferências",
+    exact: true,
+  });
+  await dialog.waitFor();
+  expect(await dialog.getByRole("checkbox").isChecked()).toBe(false);
+  await page.setViewportSize({ width: 320, height: 812 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(audit.violations).toEqual([]);
+  await page.screenshot({
+    path: "test-results/cookie-notice-light-mobile.png",
+  });
+});
+
+test("cookie consent newsletter requires explicit opt-in and records a subscription independently", async () => {
+  const dialog = page.getByRole("dialog", {
+    name: "Cookies e preferências",
+    exact: true,
+  });
+  await dialog.getByRole("checkbox").check();
+  await dialog
+    .getByRole("button", { name: "Apenas essenciais", exact: true })
+    .click();
+  expect(await page.locator("#newsletter-email-error").isVisible()).toBe(true);
+  await page.locator("#newsletter-email").fill("newsletter@example.test");
+  const responseEvent = page.waitForResponse((response) =>
+    response.url().endsWith("/api/newsletter"),
+  );
+  await dialog
+    .getByRole("button", { name: "Apenas essenciais", exact: true })
+    .click();
+  expect((await responseEvent).status()).toBe(201);
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".cookie-status")
+      ?.textContent.includes("Pedido de subscrição registado."),
+  );
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("concret.consent")).preferences,
+    ),
+  ).toBe(false);
+  expect(
+    await page.evaluate(() =>
+      Object.values(localStorage).some((value) =>
+        value.includes("newsletter@example.test"),
+      ),
+    ),
+  ).toBe(false);
+  await dialog
+    .getByRole("button", { name: "Continuar no site", exact: true })
+    .click();
+  await dialog.waitFor({ state: "hidden" });
+});
+
+test("cookie consent newsletter failure allows continuing without subscribing", async () => {
+  await page.route("**/api/newsletter", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: '{"error":"unavailable"}',
+    }),
+  );
+  const dialog = page.getByRole("dialog", {
+    name: "Cookies e preferências",
+    exact: true,
+  });
+  await dialog.getByRole("checkbox").check();
+  await page.locator("#newsletter-email").fill("newsletter@example.test");
+  await dialog
+    .getByRole("button", { name: "Aceitar preferências", exact: true })
+    .click();
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".cookie-status")
+      ?.textContent.includes("não foi possível"),
+  );
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("concret.consent")).preferences,
+    ),
+  ).toBe(true);
+  await dialog.getByRole("checkbox").uncheck();
+  await dialog
+    .getByRole("button", { name: "Aceitar preferências", exact: true })
+    .click();
+  await dialog.waitFor({ state: "hidden" });
+});
