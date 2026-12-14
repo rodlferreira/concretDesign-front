@@ -294,5 +294,16 @@
   "consent.saving": "A guardar…",
   "consent.newsletterSuccess": "Pedido de subscrição registado.",
   "consent.newsletterError": "As preferências de cookies foram guardadas, mas não foi possível registar a subscrição. Pode tentar novamente ou desmarcar a newsletter para continuar.",
-  "consent.close": "Continuar no site"
+  "consent.close": "Continuar no site",
+  "coverage.locations": "Localidades com obras realizadas",
+  "coverage.precision": "Marcadores aproximados das localidades indicadas pela equipa. Apenas Portugal Continental.",
+  "work.preparation": "Preparação de suportes",
+  "work.note": "Fotografias de trabalhos realizados pela ConcretDesign. Materiais identificados pela equipa.",
+  "work.marmoris.text": "Revestimento Marmoris da Richimi em paredes de casas de banho. Pormenores da textura e dos espaços.",
+  "work.travertino.text": "Travertino da Colorificio Veneziano numa parede exterior junto à piscina. Fotografias da execução e do acabamento.",
+  "work.microcimento-sika.text": "Paredes e casa de banho em microcimento da Sika, com pormenores da chaminé em grassello.",
+  "work.microcimento-microcrete.text": "Microcimento da Microcrete numa casa de banho. Registo da aplicação e da textura do revestimento.",
+  "work.marmorino.text": "Marmorino em pasta da Colorificio Veneziano aplicado em paredes de casas de banho.",
+  "work.preparacao.text": "Preparação e reparação dos suportes antes da aplicação dos revestimentos. Pormenores das diferentes etapas em obra.",
+  "work.pegamento-bio.text": "Aplicação de Pegamento Bio da Gordillos Cal de Morón numa casa de banho."
 }

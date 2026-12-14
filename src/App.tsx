@@ -1,15 +1,11 @@
+import { projectDescriptionKey, projectTitle } from "./lib/projectCopy";
 import { TrainingPage } from "./components/TrainingPage";
 import { CareersPage } from "./components/CareersPage";
 import { CookieNotice } from "./components/CookieNotice";
 import { ProjectGallery } from "./components/ProjectGallery";
 import { QuotePage } from "./components/QuotePage";
-import { useEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  ChevronRight,
-  ArrowLeft,
-  MoveHorizontal,
-} from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowRight, ChevronRight, ArrowLeft } from "lucide-react";
 import { Header } from "./components/Header";
 import { ContrastToggle } from "./components/ContrastToggle";
 import { Icon } from "./components/Icon";
@@ -31,7 +27,8 @@ function Home() {
         <div
           className="hero-image"
           role="img"
-          aria-label={t("project.hotel")}
+          aria-label={projectTitle(projects[2], t)}
+          style={{ backgroundImage: `url(/images/${projects[2].image}.webp)` }}
         />
         <div className="hero-content">
           <p className="eyebrow">{t("hero.eyebrow")}</p>
@@ -107,11 +104,9 @@ function Detail() {
   const { t } = useI18n();
   const id = window.location.pathname.split("/")[2];
   const project = projects.find((p) => p.id === id);
-  const [position, setPosition] = useState(50);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (project)
-      document.title = `${t(`project.${project.id}` as Key)} | ConcretDesign`;
+    if (project) document.title = `${projectTitle(project, t)} | ConcretDesign`;
   }, [project, t]);
   if (!project)
     return (
@@ -128,31 +123,26 @@ function Detail() {
           {t("back")}
         </a>
         <p className="eyebrow">{t("nav.portfolio")}</p>
-        <h1 ref={heading}>{t(`project.${id}` as Key)}</h1>
+        <h1 ref={heading}>{projectTitle(project, t)}</h1>
         <ProjectMeta project={project} />
-        <p className="demo-note">{t("demo")}</p>
+        <p className="demo-note">{t("work.note")}</p>
         <img
           className="detail-hero"
           src={`/images/${project.image}.webp`}
-          alt={t(`project.${id}` as Key)}
+          alt={projectTitle(project, t)}
           width="1200"
           height="500"
         />
         <div className="detail-info">
           <div>
             <h2>{t("detail.about")}</h2>
-            <p>
-              {t(
-                `project.${projects.slice(0, 4).some((p) => p.id === id) ? id : project.service === "micro" ? "hotel" : "living"}.text` as Key,
-              )}
-            </p>
+            <p>{t(projectDescriptionKey(project))}</p>
           </div>
           <dl>
             {[
-              ["detail.material", t(`service.${project.service}`)],
-              ["detail.location", project.city],
+              ["detail.material", project.material],
+              ...(project.city ? [["detail.location", project.city]] : []),
               ["detail.type", t(`category.${project.category}`)],
-              ["detail.area", t("detail.pending")],
             ].map(([key, value]) => (
               <div key={key}>
                 <dt>{t(key as Key)}</dt>
@@ -161,51 +151,32 @@ function Detail() {
             ))}
           </dl>
         </div>
-        <div className="comparison">
-          <h2>{t("comparison")}</h2>
-          <div className="comparison-image">
-            <img
-              src={`/images/${project.image}.webp`}
-              alt=""
-              width="800"
-              height="320"
-            />
-            <div
-              className="comparison-before"
-              style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
-            >
-              <img
-                src={`/images/${project.image}.webp`}
-                alt=""
-                width="800"
-                height="320"
-              />
-            </div>
-            <div
-              className="comparison-divider"
-              style={{ left: `${position}%` }}
-            >
-              <span>
-                <MoveHorizontal
-                  size={16}
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </span>
-            </div>
-            <span className="before-label">{t("before")}</span>
-            <span className="after-label">{t("after")}</span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={position}
-              aria-label={t("comparison")}
-              onChange={(e) => setPosition(Number(e.target.value))}
-            />
+        <section
+          className="work-photo-gallery"
+          aria-labelledby="work-photos-title"
+        >
+          <h2 id="work-photos-title">{t("nav.portfolio")}</h2>
+          <div className="work-photo-grid">
+            {project.photos.map((image, index) => (
+              <figure key={image}>
+                <a
+                  href={`/images/${image}.webp`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${projectTitle(project, t)} · ${index + 1}`}
+                >
+                  <img
+                    src={`/images/${image}.webp`}
+                    alt={`${projectTitle(project, t)} · ${index + 1}`}
+                    loading="lazy"
+                    width="960"
+                    height="1280"
+                  />
+                </a>
+              </figure>
+            ))}
           </div>
-          <p className="muted">{t("comparison.note")}</p>
-        </div>
+        </section>
         <a className="button" href="/orcamento">
           {t("detail.request")}
           <ArrowRight size={18} />

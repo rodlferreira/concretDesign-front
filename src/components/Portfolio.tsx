@@ -1,3 +1,4 @@
+import { projectTitle } from "../lib/projectCopy";
 import { useState } from "react";
 import { ArrowRight, MapPin, Building2 } from "lucide-react";
 import { useI18n, type Key } from "../i18n/I18n";
@@ -6,10 +7,12 @@ export function ProjectMeta({ project }: { project: Project }) {
   const { t } = useI18n();
   return (
     <p className="project-meta">
-      <span>
-        <MapPin size={16} />
-        {project.city}
-      </span>
+      {project.city && (
+        <span>
+          <MapPin size={16} />
+          {project.city}
+        </span>
+      )}
       <span>
         <Building2 size={16} />
         {t(`category.${project.category}`)}
@@ -24,7 +27,7 @@ export function ProjectCard({ project }: { project: Project }) {
       <div className="image-wrap">
         <img
           src={`/images/${project.image}.webp`}
-          alt={t(`project.${project.id}` as Key)}
+          alt={projectTitle(project, t)}
           width="600"
           height="300"
           loading="lazy"
@@ -33,10 +36,14 @@ export function ProjectCard({ project }: { project: Project }) {
           <ArrowRight size={18} />
         </span>
       </div>
-      <h3>{t(`project.${project.id}` as Key)}</h3>
+      <h3>{projectTitle(project, t)}</h3>
       <p>
-        {project.city}
-        <span> | </span>
+        {project.city && (
+          <>
+            {project.city}
+            <span> | </span>
+          </>
+        )}
         {t(`category.${project.category}`)}
         <span> | </span>
         {t(`service.${project.service}`)}
@@ -91,7 +98,7 @@ export function Portfolio({ full = false }: { full?: boolean }) {
           <ProjectCard key={project.id} project={project} />
         ))}
       </div>
-      <p className="demo-note">{t("demo")}</p>
+      <p className="demo-note">{t("work.note")}</p>
     </section>
   );
 }

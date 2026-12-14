@@ -1,37 +1,18 @@
 import map from "../data/portugal-mainland.json";
-import { projects } from "./projects";
+import locations from "../data/coverage-locations.json";
 
+// Localities confirmed by the client on 13 December 2026.
+// Coordinates represent approximate locality centres, never addresses of works.
+export const coverageLocations = locations;
 export const coverageAreas = [
-  {
-    id: "norte",
-    name: "Norte",
-    shortName: "Norte",
-    cities: ["Porto", "Braga"],
-    districts: ["PT-03", "PT-13"],
-    coordinates: [-8.55, 41.34],
-  },
-  {
-    id: "lisboa",
-    name: "Lisboa e Vale do Tejo",
-    shortName: "Lisboa",
-    cities: ["Lisboa", "Cascais"],
-    districts: ["PT-11"],
-    coordinates: [-9.14, 38.73],
-  },
-  {
-    id: "algarve",
-    name: "Algarve",
-    shortName: "Algarve",
-    cities: ["Algarve"],
-    districts: ["PT-08"],
-    coordinates: [-7.93, 37.04],
-  },
-]
-  .map((area) => ({
-    ...area,
-    projects: projects.filter((project) => area.cities.includes(project.city)),
-  }))
-  .filter((area) => area.projects.length > 0);
+  { id: "norte", name: "Norte" },
+  { id: "centro", name: "Centro" },
+  { id: "lisboa", name: "Lisboa" },
+  { id: "alentejo", name: "Alentejo" },
+].map((area) => ({
+  ...area,
+  count: locations.filter((place) => place.region === area.id).length,
+}));
 
 export function projectMapPoint(coordinates: number[]) {
   const p = map.projection;

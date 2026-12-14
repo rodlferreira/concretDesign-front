@@ -1,0 +1,128 @@
+[
+  {
+    "id": "geres",
+    "name": "Gerês",
+    "region": "norte",
+    "district": "PT-03",
+    "coordinates": [-8.1630891, 41.7273612]
+  },
+  {
+    "id": "portalegre",
+    "name": "Portalegre",
+    "region": "alentejo",
+    "district": "PT-12",
+    "coordinates": [-7.430687298, 39.29102478]
+  },
+  {
+    "id": "grandola",
+    "name": "Grândola",
+    "region": "alentejo",
+    "district": "PT-15",
+    "coordinates": [-8.5669505, 38.1765787]
+  },
+  {
+    "id": "melides",
+    "name": "Melides",
+    "region": "alentejo",
+    "district": "PT-15",
+    "coordinates": [-8.728584, 38.147298]
+  },
+  {
+    "id": "porto",
+    "name": "Porto",
+    "region": "norte",
+    "district": "PT-13",
+    "coordinates": [-8.6103497, 41.1502195]
+  },
+  {
+    "id": "vila-nova-de-famalicao",
+    "name": "Vila Nova de Famalicão",
+    "region": "norte",
+    "district": "PT-03",
+    "coordinates": [-8.5187849, 41.4064621]
+  },
+  {
+    "id": "aveiro",
+    "name": "Aveiro",
+    "region": "centro",
+    "district": "PT-01",
+    "coordinates": [-8.6537841, 40.640496]
+  },
+  {
+    "id": "seia",
+    "name": "Seia",
+    "region": "centro",
+    "district": "PT-09",
+    "coordinates": [-7.7028054, 40.4200998]
+  },
+  {
+    "id": "santa-maria-da-feira",
+    "name": "Santa Maria da Feira",
+    "region": "norte",
+    "district": "PT-01",
+    "coordinates": [-8.5426688, 40.9254179]
+  },
+  {
+    "id": "vila-nova-de-gaia",
+    "name": "Vila Nova de Gaia",
+    "region": "norte",
+    "district": "PT-13",
+    "coordinates": [-8.6057396, 41.1292264]
+  },
+  {
+    "id": "povoa-de-varzim",
+    "name": "Póvoa de Varzim",
+    "region": "norte",
+    "district": "PT-13",
+    "coordinates": [-8.7598689, 41.3794188]
+  },
+  {
+    "id": "ponte-de-lima",
+    "name": "Ponte de Lima",
+    "region": "norte",
+    "district": "PT-16",
+    "coordinates": [-8.573465, 41.7467782]
+  },
+  {
+    "id": "esposende",
+    "name": "Esposende",
+    "region": "norte",
+    "district": "PT-03",
+    "coordinates": [-8.7792538, 41.5315251]
+  },
+  {
+    "id": "comporta",
+    "name": "Comporta",
+    "region": "alentejo",
+    "district": "PT-15",
+    "coordinates": [-8.7859968, 38.3803765]
+  },
+  {
+    "id": "carvalhal",
+    "name": "Carvalhal",
+    "region": "alentejo",
+    "district": "PT-15",
+    "coordinates": [-8.7457125, 38.3096572]
+  },
+  {
+    "id": "braga",
+    "name": "Braga",
+    "region": "norte",
+    "district": "PT-03",
+    "coordinates": [-8.4280045, 41.5510583]
+  },
+  {
+    "id": "guimaraes",
+    "name": "Guimarães",
+    "region": "norte",
+    "district": "PT-03",
+    "coordinates": [-8.2955712, 41.4417677]
+  },
+  {
+    "id": "lisboa",
+    "name": "Lisboa",
+    "region": "lisboa",
+    "district": "PT-11",
+    "coordinates": [-9.1365919, 38.7077507]
+  }
+]

@@ -1,5 +1,8 @@
-"""Build the clearly labelled concept portfolio from existing website content."""
+"""Build the portfolio from the real work albums supplied by the team."""
 import json
+from io import BytesIO
+from reportlab import rl_config
+rl_config.useA85 = False
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
@@ -18,7 +21,7 @@ OUT.parent.mkdir(parents=True, exist_ok=True)
 pdfmetrics.registerFont(TTFont('BrandBody', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
 W, H = 842, 595
 c = canvas.Canvas(str(OUT), pagesize=(W,H), pageCompression=1)
-c.setTitle('ConcretDesign - Portefólio ilustrativo')
+c.setTitle('ConcretDesign - Portefólio de trabalhos')
 c.setAuthor('ConcretDesign')
 BG, TEXT, GOLD = '#211f1c', '#f7f3f0', '#c18659'
 def text(value,x,y,size=12,color=TEXT):
@@ -30,32 +33,30 @@ def base(number):
  c.setFillColor(HexColor(BG));c.rect(0,0,W,H,fill=1,stroke=0)
  text('CONCRET',40,553,18);text('DESIGN',128,553,18,GOLD)
  c.setStrokeColor(HexColor('#52483e'));c.line(40,533,802,533)
- text('APRESENTAÇÃO ILUSTRATIVA - OBRAS REAIS A CONFIRMAR',40,24,8,'#cec6bc')
+ text('FOTOGRAFIAS DE TRABALHOS REALIZADOS PELA CONCRETDESIGN',40,24,8,'#cec6bc')
  text(f'{number:02d} / 08',752,24,9,GOLD)
 def photo(name,x,y,w,h):
  im=Image.open(ROOT / f'public/images/{name}.webp').convert('RGB')
- # Crop to the destination ratio without stretching the source.
- ratio=w/h; sw,sh=im.size
- if sw/sh>ratio:
-  crop=sh*ratio;im=im.crop(((sw-crop)/2,0,(sw+crop)/2,sh))
- else:
-  crop=sw/ratio;im=im.crop((0,(sh-crop)/2,sw,(sh+crop)/2))
- c.drawImage(ImageReader(im),x,y,w,h)
-base(1);photo('hero',360,78,442,430)
+ # Preserve the full photograph and its original aspect ratio.
+ sw,sh=im.size;scale=min(w/sw,h/sh);dw,dh=sw*scale,sh*scale
+ encoded=BytesIO();im.save(encoded,format="JPEG",quality=85,optimize=True);encoded.seek(0)
+ c.drawImage(ImageReader(encoded),x+(w-dw)/2,y+(h-dh)/2,dw,dh)
+items=json.loads((ROOT / 'src/data/work-albums.json').read_text())
+base(1);photo(items[2]['image'],360,78,442,430)
 text('REVESTIMENTOS DECORATIVOS',40,470,10,GOLD)
 paragraph('Matéria, textura<br/>e identidade.',40,435,300,32)
 paragraph(COPY['hero.text'],40,305,280,12)
-paragraph('Portefólio de inspiração<br/>Portugal Continental',40,200,280,12,GOLD)
-paragraph('Imagens e projetos ilustrativos do conceito. Não constituem um registo de obras executadas nem uma ficha técnica de produtos.',40,145,285,9)
+paragraph('Portefólio de trabalhos<br/>Portugal Continental',40,200,280,12,GOLD)
+paragraph('Fotografias fornecidas pela equipa. Materiais identificados nas legendas dos álbuns. Localização de cada álbum a confirmar.',40,145,285,9)
 c.showPage()
-items=[('hotel','hotel','Lisboa','micro'),('living','living','Cascais','marmorino'),('retail','retail','Porto','finish'),('hall','hall','Braga','render'),('apartment','apartment','Lisboa','micro'),('restaurant','restaurant','Porto','mass'),('house','house','Algarve','marmorino')]
-for n,(pid,image,city,service) in enumerate(items,2):
- base(n);photo(image,40,112,465,396)
- text(city.upper(),540,485,10,GOLD)
- paragraph(COPY[f'project.{pid}'],540,455,260,23)
- text(COPY[f'service.{service}'],540,340,11,GOLD)
- desc=f'project.{pid}.text' if pid in ['hotel','living','retail','hall'] else f'service.{service}.text'
- paragraph(COPY[desc],540,310,255,12)
+for n,item in enumerate(items,2):
+ base(n)
+ photo(item['image'],40,112,230,396)
+ others=[p for p in item['photos'] if p!=item['image']]
+ photo(others[0],280,112,230,396)
+ text(COPY[f"service.{item['service']}"].upper(),540,485,10,GOLD)
+ paragraph(item['title'] or COPY['work.preparation'],540,455,260,23)
+ paragraph(COPY[item['descriptionKey']],540,340,255,12)
  paragraph('Fale connosco sobre o seu projeto.',540,184,250,11)
  text('geral@concretdesign.pt',540,135,10)
  c.linkURL('mailto:geral@concretdesign.pt',(540,130,785,148),relative=0)

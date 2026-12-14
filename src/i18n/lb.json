@@ -294,5 +294,16 @@
   "consent.saving": "Spueren ...",
   "consent.newsletterSuccess": "Abonnement Ufro registréiert.",
   "consent.newsletterError": "Cookie Virléiften goufen gespäichert, mee Abonnement konnt net ugemellt ginn. Dir kënnt nach eng Kéier probéieren oder den Newsletter ofmellen fir weiderzemaachen.",
-  "consent.close": "Weider op Websäit"
+  "consent.close": "Weider op Websäit",
+  "coverage.locations": "Locations with completed work",
+  "coverage.precision": "Approximate markers for locations supplied by the team. Mainland Portugal only.",
+  "work.preparation": "Surface preparation",
+  "work.note": "Photographs of work carried out by ConcretDesign. Materials identified by the team.",
+  "work.marmoris.text": "Richimi Marmoris coating on bathroom walls. Details of the texture and spaces.",
+  "work.travertino.text": "Colorificio Veneziano Travertino on an exterior wall beside the pool. Photographs of application and finish.",
+  "work.microcimento-sika.text": "Walls and bathroom in Sika microcement, with details of the fireplace in grassello.",
+  "work.microcimento-microcrete.text": "Microcrete microcement in a bathroom. Photographs of the application and coating texture.",
+  "work.marmorino.text": "Colorificio Veneziano Marmorino paste applied to bathroom walls.",
+  "work.preparacao.text": "Preparation and repair of surfaces before applying coatings. Details of the different stages on site.",
+  "work.pegamento-bio.text": "Application of Gordillos Cal de Morón Pegamento Bio in a bathroom."
 }

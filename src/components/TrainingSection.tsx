@@ -161,9 +161,6 @@ export function TrainingSection({
       <p className="training-conditions">{copy.conditions}</p>
       <footer className="training-contact-strip">
         <p>{copy.footnote}</p>
-        <a className="training-careers-link" href="/trabalhe-connosco">
-          {t("careers.link")}
-        </a>
         <div>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
             <MessageCircle size={17} aria-hidden="true" />
@@ -175,6 +172,11 @@ export function TrainingSection({
           </a>
         </div>
       </footer>
+      <div className="training-careers-strip">
+        <a className="training-careers-link" href="/trabalhe-connosco">
+          {t("careers.link")}
+        </a>
+      </div>
       <dialog
         ref={dialogRef}
         id="training-course-dialog"

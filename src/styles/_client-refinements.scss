@@ -91,10 +91,13 @@
     gap: 18px 48px;
     align-items: center;
   }
-  .brochure-section .brochure-heading {
-    grid-row: 1 / span 4;
+  .brochure-section .brochure-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
-  .brochure-section .contact-portfolio > p {
+  .brochure-section .brochure-details > p {
     font-size: 14px;
     line-height: 1.6;
     margin: 0;

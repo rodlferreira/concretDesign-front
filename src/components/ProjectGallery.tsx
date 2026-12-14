@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useI18n, type Key } from "../i18n/I18n";
 import { projects, services } from "../lib/projects";
-import { projectDescriptionKey } from "../lib/projectCopy";
+import { projectDescriptionKey, projectTitle } from "../lib/projectCopy";
 
 function normalize(value: string) {
   return value
@@ -30,7 +30,7 @@ export function ProjectGallery() {
       (finish === "all" || project.service === finish) &&
       (category === "all" || project.category === category) &&
       normalize(
-        `${t(`project.${project.id}` as Key)} ${project.city} ${t(`service.${project.service}`)}`,
+        `${projectTitle(project, t)} ${project.city} ${t(`service.${project.service}`)}`,
       ).includes(normalize(query.trim())),
   );
   const ordered = [...items].sort(
@@ -133,7 +133,7 @@ export function ProjectGallery() {
           <button type="button" className="gallery-clear" onClick={clear}>
             {t("gallery.clear")}
           </button>
-          <p className="gallery-demo">{t("demo")}</p>
+          <p className="gallery-demo">{t("work.note")}</p>
         </aside>
         <div className="gallery-results">
           <p className="gallery-result-count" role="status">
@@ -158,7 +158,7 @@ export function ProjectGallery() {
                       width="700"
                       height="450"
                       loading="lazy"
-                      alt={t(`project.${project.id}` as Key)}
+                      alt={projectTitle(project, t)}
                     />
                     <span className="gallery-card-material">
                       {t(`service.${project.service}`)}
@@ -167,9 +167,10 @@ export function ProjectGallery() {
                   </div>
                   <div className="gallery-card-copy">
                     <span>
-                      {project.city} · {t(`category.${project.category}`)}
+                      {project.city ? `${project.city} · ` : ""}
+                      {t(`category.${project.category}`)}
                     </span>
-                    <h3>{t(`project.${project.id}` as Key)}</h3>
+                    <h3>{projectTitle(project, t)}</h3>
                     <p>{t(projectDescriptionKey(project))}</p>
                   </div>
                 </a>

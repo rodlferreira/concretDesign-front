@@ -1,3 +1,4 @@
+import albums from "../data/work-albums.json";
 export const services = [
   { id: "micro", icon: "layers" },
   { id: "marmorino", icon: "lines" },
@@ -8,59 +9,14 @@ export const services = [
 export type Service = (typeof services)[number]["id"];
 export type Project = {
   id: string;
+  title: string;
   city: string;
   category: "hotel" | "home" | "retail" | "corporate";
   service: Service;
   image: string;
+  photos: string[];
+  material: string;
+  descriptionKey: string;
 };
-export const projects: Project[] = [
-  {
-    id: "hotel",
-    city: "Lisboa",
-    category: "hotel",
-    service: "micro",
-    image: "hotel",
-  },
-  {
-    id: "living",
-    city: "Cascais",
-    category: "home",
-    service: "marmorino",
-    image: "living",
-  },
-  {
-    id: "retail",
-    city: "Porto",
-    category: "retail",
-    service: "finish",
-    image: "retail",
-  },
-  {
-    id: "hall",
-    city: "Braga",
-    category: "corporate",
-    service: "render",
-    image: "hall",
-  },
-  {
-    id: "apartment",
-    city: "Lisboa",
-    category: "home",
-    service: "micro",
-    image: "apartment",
-  },
-  {
-    id: "restaurant",
-    city: "Porto",
-    category: "retail",
-    service: "mass",
-    image: "restaurant",
-  },
-  {
-    id: "house",
-    city: "Algarve",
-    category: "home",
-    service: "marmorino",
-    image: "house",
-  },
-];
+// Real work albums supplied by the team. City associations await confirmation.
+export const projects = albums as Project[];

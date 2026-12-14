@@ -127,11 +127,11 @@ test("homepage, local images and navigation are complete", async () => {
   ).toBe(true);
   await page.locator(".carousel-slide--active .carousel-caption").click();
   await page.locator(".gallery-page").waitFor();
-  await page.locator('.gallery-card[href="/projects/hotel"]').click();
-  expect(page.url()).toContain("/projects/hotel");
-  expect(await page.locator("h1").textContent()).toContain("Receção de hotel");
-  await page.getByRole("slider").fill("70");
-  expect(await page.getByRole("slider").inputValue()).toBe("70");
+  await page.locator('.gallery-card[href="/projects/marmoris"]').click();
+  expect(page.url()).toContain("/projects/marmoris");
+  expect(await page.locator("h1").textContent()).toContain("Marmoris");
+  expect(await page.locator(".work-photo-grid img").count()).toBe(17);
+  expect(await page.getByRole("slider").count()).toBe(0);
 });
 test("themes and contrast persist after reload", async () => {
   expect(await page.getByRole("switch").count()).toBe(1);
@@ -223,7 +223,7 @@ test("portfolio filter and project route work", async () => {
   await page.getByRole("radio", { name: /Microcimento/ }).check();
   expect(await page.locator(".gallery-card").count()).toBe(2);
   await page.locator(".gallery-card").first().click();
-  expect(page.url()).toContain("/projects/hotel");
+  expect(page.url()).toContain("/projects/microcimento-sika");
 });
 test("submits a quote through the actual API and persists an encrypted record", async () => {
   await page.locator(".header-quote").click();
@@ -539,13 +539,13 @@ test("carousel loops and its captions open the searchable, filtered gallery", as
     .click();
   expect(
     await page.locator(".carousel-slide--active img").getAttribute("src"),
-  ).toBe("/images/house.webp");
+  ).toBe("/images/works/pegamento-bio-02.webp");
   await page
     .getByRole("button", { name: "Próximo projeto", exact: true })
     .click();
   expect(
     await page.locator(".carousel-slide--active img").getAttribute("src"),
-  ).toBe("/images/hotel.webp");
+  ).toBe("/images/works/marmoris-11.webp");
   const caption = page.locator(".carousel-slide--active .carousel-caption");
   await caption.click();
   const gallery = page.locator(".gallery-page");
@@ -553,8 +553,8 @@ test("carousel loops and its captions open the searchable, filtered gallery", as
   expect(await gallery.isVisible()).toBe(true);
   expect(await gallery.locator(".gallery-card").count()).toBe(7);
   await gallery.getByRole("radio", { name: /Marmorino/ }).check();
-  expect(await gallery.locator(".gallery-card").count()).toBe(2);
-  await gallery.getByRole("searchbox").fill("Cascais");
+  expect(await gallery.locator(".gallery-card").count()).toBe(1);
+  await gallery.getByRole("searchbox").fill("Colorificio");
   expect(await gallery.locator(".gallery-card").count()).toBe(1);
   await gallery.getByRole("searchbox").fill("nonexistent");
   expect(await gallery.locator(".gallery-empty").isVisible()).toBe(true);
@@ -573,7 +573,7 @@ test("carousel loops and its captions open the searchable, filtered gallery", as
     })),
   ).toEqual([]);
   await page.screenshot({ path: "test-results/project-gallery-dark.png" });
-  expect(page.url()).toContain("/portfolio?project=hotel");
+  expect(page.url()).toContain("/portfolio?project=marmoris");
   expect(await page.getByRole("dialog").count()).toBe(0);
 });
 
@@ -585,7 +585,7 @@ test("carousel gallery adapts to mobile and the light theme", async () => {
   await gallery.locator(".gallery-mobile-finish select").selectOption("micro");
   expect(await gallery.locator(".gallery-card").count()).toBe(2);
   await gallery.locator(".gallery-category select").selectOption("home");
-  expect(await gallery.locator(".gallery-card").count()).toBe(1);
+  expect(await gallery.locator(".gallery-card").count()).toBe(2);
   expect(
     await gallery.evaluate((el) => el.scrollWidth <= window.innerWidth),
   ).toBe(true);
@@ -669,18 +669,18 @@ test("animated carousel completes the seamless wrap without locking the controls
   }
   expect(
     await page.locator(".carousel-slide--active img").getAttribute("src"),
-  ).toBe("/images/hotel.webp");
+  ).toBe("/images/works/marmoris-11.webp");
   await next.click();
   await page.waitForFunction(
     () => !document.querySelector(".carousel-arrow--next").disabled,
   );
   expect(
     await page.locator(".carousel-slide--active img").getAttribute("src"),
-  ).toBe("/images/living.webp");
+  ).toBe("/images/works/travertino-09.webp");
 });
 
 test.each(["dark", "light"])(
-  "mainland map selects regions and links their projects in %s theme",
+  "mainland map shows all 18 confirmed localities and filters regions in %s theme",
   async (theme) => {
     if (theme === "light") await page.getByRole("switch").click();
     const section = page.locator("#cobertura");
@@ -691,64 +691,88 @@ test.each(["dark", "light"])(
         .isVisible(),
     ).toBe(true);
     expect(await section.locator(".map-district").count()).toBe(18);
-    expect(await section.locator(".coverage-pin").count()).toBe(3);
-    expect(await section.locator(".coverage-projects li").count()).toBe(3);
+    expect(await section.locator(".coverage-location-pin").count()).toBe(18);
+    const names = [
+      "Gerês",
+      "Portalegre",
+      "Grândola",
+      "Melides",
+      "Porto",
+      "Vila Nova de Famalicão",
+      "Aveiro",
+      "Seia",
+      "Santa Maria da Feira",
+      "Vila Nova de Gaia",
+      "Póvoa de Varzim",
+      "Ponte de Lima",
+      "Esposende",
+      "Comporta",
+      "Carvalhal",
+      "Braga",
+      "Guimarães",
+      "Lisboa",
+    ];
+    expect(
+      await section
+        .locator(".coverage-location-list button span")
+        .allTextContents(),
+    ).toEqual(names);
     expect(
       (await section.locator(".mainland-map").boundingBox()).height,
     ).toBeGreaterThan(400);
     await section
-      .getByRole("button", { name: "Algarve · 1 Projetos", exact: true })
+      .locator(".coverage-region-options button")
+      .filter({ hasText: "Alentejo" })
       .click();
-    expect(await section.locator(".coverage-projects li").count()).toBe(1);
-    expect(await section.locator(".map-district--selected").count()).toBe(1);
+    expect(await section.locator(".coverage-location-list li").count()).toBe(5);
+    await section
+      .locator(".coverage-location-list")
+      .getByRole("button", { name: "Carvalhal", exact: true })
+      .click();
     expect(await section.locator(".coverage-selection h3").textContent()).toBe(
-      "Algarve",
+      "Carvalhal",
     );
+    expect(
+      await section
+        .locator(".coverage-location-pin--active")
+        .getAttribute("data-location"),
+    ).toBe("Carvalhal");
+    expect(
+      await section.locator(".map-district--selected title").textContent(),
+    ).toBe("Setúbal");
     await section
       .locator(".coverage-region-options button")
-      .filter({ hasText: "Lisboa e Vale do Tejo" })
+      .filter({ hasText: "Centro" })
       .click();
-    expect(await section.locator(".coverage-projects li").count()).toBe(3);
     expect(
-      await section.locator(".coverage-pin--active").getAttribute("aria-label"),
-    ).toBe("Lisboa e Vale do Tejo · 3 Projetos");
-    await section
-      .getByRole("button", { name: "Norte · 3 Projetos", exact: true })
-      .click();
-    expect(await section.locator(".map-district--selected").count()).toBe(2);
-    const audit = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(
-      audit.violations.map((v) => ({
-        id: v.id,
-        nodes: v.nodes.map((n) => n.target),
-      })),
-    ).toEqual([]);
-    await section.screenshot({
-      path: `test-results/portugal-mainland-${theme}.png`,
-    });
-    await page.setViewportSize({ width: 375, height: 812 });
-    await section.scrollIntoViewIfNeeded();
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    ).toBe(true);
-    const mobileAudit = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(
-      mobileAudit.violations.map((v) => ({
-        id: v.id,
-        nodes: v.nodes.map((n) => n.target),
-      })),
-    ).toEqual([]);
-    await section.screenshot({
-      path: `test-results/portugal-mainland-mobile-${theme}.png`,
-    });
-    await section.locator(".coverage-projects a").first().click();
-    expect(page.url()).toContain("/projects/retail");
+      await section
+        .locator(".coverage-location-list button span")
+        .allTextContents(),
+    ).toEqual(["Aveiro", "Seia"]);
+    for (const width of [1440, 375]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await section.scrollIntoViewIfNeeded();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+      const audit = await new AxeBuilder({ page })
+        .include("#cobertura")
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(
+        audit.violations.map((v) => ({
+          id: v.id,
+          nodes: v.nodes.map((n) => n.target),
+        })),
+      ).toEqual([]);
+      await section.screenshot({
+        path: `test-results/portugal-mainland-${theme}-${width}.png`,
+      });
+    }
+    await section.locator(".coverage-portfolio-link").click();
+    expect(new URL(page.url()).pathname).toBe("/portfolio");
   },
 );
 
@@ -881,11 +905,11 @@ test.each(["dark", "light"])(
 test("quote carousel images navigate to the category catalogue", async () => {
   await page.goto(`${baseUrl}/orcamento`);
   await page.locator('.quote-mini-track a[tabindex="0"]').click();
-  await page.waitForURL("**/portfolio?project=hotel");
+  await page.waitForURL("**/portfolio?project=marmoris");
   expect(await page.locator(".gallery-sidebar").isVisible()).toBe(true);
   expect(
     await page.locator(".gallery-card--selected").getAttribute("href"),
-  ).toBe("/projects/hotel");
+  ).toBe("/projects/marmoris");
   await page.reload();
   expect(await page.locator(".gallery-card").count()).toBe(7);
 });
@@ -909,7 +933,7 @@ test("catalogue returns home and project detail returns to the catalogue", async
   expect(await back.getAttribute("href")).toBe("/");
   await back.click();
   await page.waitForURL(baseUrl + "/");
-  await page.goto(`${baseUrl}/projects/hotel`);
+  await page.goto(`${baseUrl}/projects/marmoris`);
   expect(
     await page
       .getByRole("link", { name: "Voltar ao portefólio", exact: true })
@@ -917,20 +941,45 @@ test("catalogue returns home and project detail returns to the catalogue", async
   ).toBe("/portfolio");
 });
 
-test("comparison arrow is geometrically centered inside its circular handle", async () => {
-  await page.goto(`${baseUrl}/projects/hotel`);
-  const offsets = await page
-    .locator(".comparison-divider span")
-    .evaluate((el) => {
-      const circle = el.getBoundingClientRect();
-      const icon = el.querySelector("svg").getBoundingClientRect();
-      return {
-        x: Math.abs(circle.x + circle.width / 2 - icon.x - icon.width / 2),
-        y: Math.abs(circle.y + circle.height / 2 - icon.y - icon.height / 2),
-      };
-    });
-  expect(offsets.x).toBeLessThan(0.5);
-  expect(offsets.y).toBeLessThan(0.5);
+test("real work albums preserve photographs and never simulate a before/after", async () => {
+  const albums = JSON.parse(
+    readFileSync(join(__dirname, "../src/data/work-albums.json"), "utf8"),
+  );
+  expect(albums.reduce((sum, album) => sum + album.photos.length, 0)).toBe(62);
+  for (const album of albums) {
+    await page.goto(`${baseUrl}/projects/${album.id}`);
+    expect(await page.locator(".work-photo-grid img").count()).toBe(
+      album.photos.length,
+    );
+    expect(await page.getByRole("slider").count()).toBe(0);
+    expect(await page.locator(".project-meta").textContent()).not.toMatch(
+      /Lisboa|Porto|Cascais|Algarve/,
+    );
+    for (const name of album.photos) {
+      const buffer = readFileSync(
+        join(__dirname, `../public/images/${name}.webp`),
+      );
+      expect(buffer.toString("ascii", 8, 12)).toBe("WEBP");
+    }
+    const link = page.locator(".work-photo-grid a").first();
+    expect(await link.getAttribute("href")).toBe(
+      `/images/${album.photos[0]}.webp`,
+    );
+    await page.locator(".work-photo-grid img").first().scrollIntoViewIfNeeded();
+    await page.waitForFunction(
+      () => document.querySelector(".work-photo-grid img").naturalWidth > 0,
+    );
+    expect(
+      await page
+        .locator(".work-photo-grid img")
+        .first()
+        .evaluate((img) =>
+          Math.abs(
+            img.width / img.height - img.naturalWidth / img.naturalHeight,
+          ),
+        ),
+    ).toBeLessThan(0.02);
+  }
 });
 
 test.each(["dark", "light"])(

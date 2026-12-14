@@ -222,7 +222,7 @@
 
   .training-contact-strip {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
@@ -251,16 +251,27 @@
       font-size: 0.875rem;
       overflow-wrap: anywhere;
     }
+  }
 
-    .training-careers-link {
-      justify-self: center;
-      text-align: center;
-      color: var(--training-accent);
-      letter-spacing: 0.1em;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      border-bottom: 1px solid currentColor;
-    }
+  .training-careers-strip {
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid var(--training-line);
+    margin-top: 20px;
+    padding-block: 18px 4px;
+  }
+
+  .training-careers-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    text-align: center;
+    color: var(--training-accent);
+    letter-spacing: 0.1em;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-bottom: 1px solid currentColor;
   }
 }
 

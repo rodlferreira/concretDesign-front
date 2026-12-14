@@ -105,7 +105,7 @@ export function QuotePage() {
               <ArrowRight size={17} />
             </button>
           </div>
-          <p className="quote-dialog-demo">{t("demo")}</p>
+          <p className="quote-dialog-demo">{t("work.note")}</p>
         </aside>
         <div className="quote-dialog-form">
           <p className="eyebrow">{t("quote")}</p>

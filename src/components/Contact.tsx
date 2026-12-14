@@ -49,28 +49,30 @@ export function BrochureSection() {
             <h2>{t("brochure.title")}</h2>
           </div>
         </div>
-        <p>{t("brochure.text")}</p>
-        <a className="text-link" href="/portfolio">
-          {t("portfolio.all")}
-          <ArrowRight size={18} />
-        </a>
-        {brochureUrl ? (
-          <a
-            className="text-link"
-            href={brochureUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("brochure.download")}
-            <FileDown size={18} />
+        <div className="brochure-details">
+          <p>{t("brochure.text")}</p>
+          <a className="text-link" href="/portfolio">
+            {t("portfolio.all")}
+            <ArrowRight size={18} />
           </a>
-        ) : (
-          <p className="muted">{t("brochure.pending")}</p>
-        )}
-        <a className="contact-email" href={`mailto:${generalEmail}`}>
-          <Mail size={17} />
-          {generalEmail}
-        </a>
+          {brochureUrl ? (
+            <a
+              className="text-link"
+              href={brochureUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("brochure.download")}
+              <FileDown size={18} />
+            </a>
+          ) : (
+            <p className="muted">{t("brochure.pending")}</p>
+          )}
+          <a className="contact-email" href={`mailto:${generalEmail}`}>
+            <Mail size={17} />
+            {generalEmail}
+          </a>
+        </div>
       </div>
     </section>
   );

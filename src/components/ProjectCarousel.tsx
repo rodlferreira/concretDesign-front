@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import { useI18n, type Key } from "../i18n/I18n";
+import { useI18n } from "../i18n/I18n";
 import { projects } from "../lib/projects";
-import { projectDescriptionKey } from "../lib/projectCopy";
+import { projectDescriptionKey, projectTitle } from "../lib/projectCopy";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 
 const DWELL_MS = 6500;
@@ -169,7 +169,7 @@ export function ProjectCarousel() {
                       key={`${project.id}-${active}`}
                       className="carousel-photo"
                       src={`/images/${project.image}.webp`}
-                      alt={active ? t(`project.${project.id}` as Key) : ""}
+                      alt={active ? projectTitle(project, t) : ""}
                       width="1200"
                       height="600"
                       loading={
@@ -188,12 +188,15 @@ export function ProjectCarousel() {
                     tabIndex={active ? 0 : -1}
                   >
                     <span className="carousel-kicker">
-                      {project.city} <span aria-hidden="true">/</span>{" "}
+                      {project.city && (
+                        <>
+                          {project.city}
+                          <span aria-hidden="true">/</span>{" "}
+                        </>
+                      )}
                       {t(`service.${project.service}`)}
                     </span>
-                    <h2>
-                      {t(`project.${project.id}` as Key).split(/\s[—–]\s/)[0]}
-                    </h2>
+                    <h2>{projectTitle(project, t).split(/\s[—–]\s/)[0]}</h2>
                     <p>{t(projectDescriptionKey(project))}</p>
                   </a>
                 </article>
@@ -226,17 +229,14 @@ export function ProjectCarousel() {
             aria-atomic="true"
           >
             {format(logicalIndex + 1)} <span>/ {format(projects.length)}</span>
-            <span className="sr-only">
-              {" "}
-              · {t(`project.${current.id}` as Key)}
-            </span>
+            <span className="sr-only"> · {projectTitle(current, t)}</span>
           </span>
           <div className="carousel-dots">
             {projects.map((project, index) => (
               <button
                 key={project.id}
                 type="button"
-                aria-label={`${t("carousel.goto")}: ${t(`project.${project.id}` as Key)}`}
+                aria-label={`${t("carousel.goto")}: ${projectTitle(project, t)}`}
                 aria-current={index === logicalIndex ? "true" : undefined}
                 disabled={moving || !animate}
                 onClick={() => {
